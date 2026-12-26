@@ -158,17 +158,40 @@ class WallpaperService extends ChangeNotifier {
   Future<bool> nextLocalWallpaper() => _advanceLocalRotation(manual: true);
 
   bool _advancingFromHome = false;
+  bool? _manualDayPeriod;
+  FLauncherGradient? _homeAlternate;
 
   Future<void> advanceHomeWallpaper() async {
     if (!_initialized || _advancingFromHome) return;
-    if (_settingsService.homeVideoFolderEnabled) {
-      await _videoFolder.next();
-      return;
-    }
-    if (hasVideoBackground) return;
     _advancingFromHome = true;
     try {
-      if (_settingsService.wallpaperProviderUuid != null) {
+      if (_homeAlternate != null) {
+        _updateWallpaper(force: true);
+        return;
+      }
+      final revision = _wallpaperRevision;
+      await _advanceConfiguredWallpaper();
+      if (!_initialized || revision != _wallpaperRevision) return;
+      final gradients = FLauncherGradients.all;
+      final next = gradients[(gradients.indexWhere((item) => item.uuid == gradient.uuid) + 1) % gradients.length];
+      if (_wallpaper == null && !hasVideoBackground && !_settingsService.timeBasedWallpaperEnabled) {
+        await _settingsService.setGradientUuid(next.uuid);
+        _updateWallpaper(force: true);
+      } else {
+        // A single file still has a toggle target. Keep the selected file and source.
+        _homeAlternate = next;
+        _updateWallpaper(force: true, showAlternate: true);
+      }
+    } finally {
+      _advancingFromHome = false;
+    }
+  }
+
+  Future<void> _advanceConfiguredWallpaper() async {
+    try {
+      if (_settingsService.homeVideoFolderEnabled) {
+        await _videoFolder.next();
+      } else if (_settingsService.wallpaperProviderUuid != null) {
         await _advancePluginWallpaper();
       } else if (_settingsService.redditWallpaperEnabled) {
         await advanceRedditWallpaper();
@@ -178,11 +201,20 @@ class WallpaperService extends ChangeNotifier {
         await _advanceOpenverse();
       } else if (_settingsService.uhdPaperEnabled) {
         await advanceUhdPaper();
-      } else if (!_settingsService.timeBasedWallpaperEnabled) {
+      } else if (_settingsService.timeBasedWallpaperEnabled) {
+        final actualDay = isDayTime(DateTime.now());
+        final nextIsDay = !_activeWallpaperIsDay;
+        final nextImage = nextIsDay ? _wallpaperDayFile : _wallpaperNightFile;
+        final nextVideo = nextIsDay ? _wallpaperDayVideoFile : _wallpaperNightVideoFile;
+        if (nextImage.existsSync() || nextVideo.existsSync()) {
+          _manualDayPeriod = nextIsDay == actualDay ? null : actualDay;
+          _updateWallpaper(force: true);
+        }
+      } else if (!hasVideoBackground) {
         await nextLocalWallpaper();
       }
-    } finally {
-      _advancingFromHome = false;
+    } catch (error) {
+      debugPrint('Could not advance Home wallpaper: $error');
     }
   }
 
@@ -282,7 +314,9 @@ class WallpaperService extends ChangeNotifier {
   String? _pluginWallpaperVideoUri;
   final _videoFolder = VideoFolderRotation();
 
-  String? get videoBackgroundUri => _videoFolder.current ?? pluginWallpaperVideoUri;
+  String? get videoBackgroundUri => _homeAlternate == null
+      ? _videoFolder.current ?? pluginWallpaperVideoUri
+      : null;
 
   void _configureVideoFolder() => _videoFolder.configure(
     _settingsService.homeVideoFolderEnabled ? _settingsService.videoFolderOptions(false) : null,
@@ -337,11 +371,12 @@ class WallpaperService extends ChangeNotifier {
   ImageProvider? get wallpaper => _wallpaper;
 
   File? get wallpaperVideoFile {
+    if (_homeAlternate != null) return null;
     final f = _resolveActiveVideoFile();
     return f != null && f.existsSync() ? f : null;
   }
 
-  FLauncherGradient get gradient => FLauncherGradients.all.firstWhere(
+  FLauncherGradient get gradient => _homeAlternate ?? FLauncherGradients.all.firstWhere(
     (gradient) => gradient.uuid == _settingsService.gradientUuid,
     // Default backdrop: dark slate, so white text and the glass dock read
     // well out of the box on TV panels.
@@ -399,6 +434,7 @@ class WallpaperService extends ChangeNotifier {
       if (_initialized && _wallpaper == null) _updateWallpaper(force: true);
     }
     if (_timeBasedConfig != _lastTimeBasedConfig) {
+      _manualDayPeriod = null;
       _lastTimeBasedConfig = _timeBasedConfig;
       _updateTimerState();
       _updateWallpaper();
@@ -706,6 +742,7 @@ class WallpaperService extends ChangeNotifier {
     if (_settingsService.wallpaperProviderUuid != uuid) return;
 
     if (wallpaper.type == "video" && (wallpaper.uri?.isNotEmpty ?? false)) {
+      if (_pluginWallpaperVideoUri == wallpaper.uri) return;
       _pluginWallpaperVideoUri = wallpaper.uri;
       _updateWallpaper(force: true);
       return;
@@ -741,7 +778,7 @@ class WallpaperService extends ChangeNotifier {
     if (_settingsService.openverseSlideshowEnabled) return null;
     if (_settingsService.uhdPaperEnabled) return null;
 
-    final isDay = isDayTime(DateTime.now());
+    final isDay = _activeWallpaperIsDay;
     final enabled = _settingsService.timeBasedWallpaperEnabled;
 
     if (enabled) {
@@ -779,11 +816,19 @@ class WallpaperService extends ChangeNotifier {
     return hour >= dayStart || hour < nightStart;
   }
 
-  void _updateWallpaper({bool force = false}) {
+  bool get _activeWallpaperIsDay {
     final isDay = isDayTime(DateTime.now());
+    if (_manualDayPeriod != isDay) _manualDayPeriod = null;
+    return _manualDayPeriod == null ? isDay : !isDay;
+  }
+
+  void _updateWallpaper({bool force = false, bool showAlternate = false}) {
+    final restoringSource = !showAlternate && _homeAlternate != null;
+    if (!showAlternate) _homeAlternate = null;
+    final isDay = _activeWallpaperIsDay;
     final enabled = _settingsService.timeBasedWallpaperEnabled;
 
-    final videoFile = _resolveActiveVideoFile();
+    final videoFile = showAlternate ? null : _resolveActiveVideoFile();
 
     ImageProvider? newWallpaper;
 
@@ -792,7 +837,9 @@ class WallpaperService extends ChangeNotifier {
     final pluginFile = _pluginWallpaperFile;
     final pluginVideoUri = videoBackgroundUri;
     final openverseFile = _openverseFile;
-    if (pluginVideoUri != null) {
+    if (showAlternate) {
+      newWallpaper = null;
+    } else if (pluginVideoUri != null) {
       // The plugin video background covers the screen instead of an image.
       newWallpaper = null;
     } else if (_settingsService.wallpaperProviderUuid != null &&
@@ -833,7 +880,7 @@ class WallpaperService extends ChangeNotifier {
       newWallpaper = FileImage(_wallpaperFile);
     }
 
-    if (_wallpaperSource != newWallpaper || videoFile != null || force) {
+    if (_wallpaperSource != newWallpaper || videoFile != null || force || restoringSource) {
       _wallpaperSource = newWallpaper;
       _wallpaperRevision++;
       _wallpaper = switch (newWallpaper) {

@@ -618,6 +618,7 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
   bool _closingApps = false;
 
   void _onEmptyHomeClick(TapUpDetails details) {
+    if (_movingHomeWidget || ModalRoute.isCurrentOf(context) != true) return;
     final now = _wallpaperClickClock.elapsed;
     final previous = _lastWallpaperClick;
     final continuesSequence = previous != null &&
@@ -640,7 +641,9 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
   void _applyDoubleClickWallpaper() {
     _pendingWallpaperChange = null;
     _lastWallpaperClick = null;
-    if (mounted && context.read<SettingsService>().doubleClickWallpaper) {
+    if (mounted && !_movingHomeWidget && ModalRoute.isCurrentOf(context) == true &&
+        context.read<LauncherState>().launcherVisible &&
+        context.read<SettingsService>().doubleClickWallpaper) {
       unawaited(context.read<WallpaperService>().advanceHomeWallpaper());
     }
   }
