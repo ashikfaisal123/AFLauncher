@@ -128,10 +128,16 @@ class SettingsPanelPage extends StatelessWidget {
                   title: Text(localizations.aboutFlauncher, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => showDialog(
                     context: context,
-                    builder: (_) => FutureBuilder<PackageInfo>(
+                    builder: (dialog) => FutureBuilder<PackageInfo>(
                       future: PackageInfo.fromPlatform(),
                       builder: (context, snapshot) => snapshot.connectionState == ConnectionState.done && snapshot.hasData
-                          ? LTvLauncherAboutDialog(packageInfo: snapshot.data!)
+                          ? LTvLauncherAboutDialog(
+                              packageInfo: snapshot.data!,
+                              onCheckForUpdates: kEnableSelfUpdater ? () {
+                                Navigator.of(dialog).pop();
+                                _checkForUpdates(context, downloadAutomatically: true);
+                              } : null,
+                            )
                           : Container(),
                     )))
       ])))
@@ -164,25 +170,40 @@ Future<void> _chooseStartupApp(BuildContext context) async {
   if (choice != null) await channel.setStartupApp(choice);
 }
 
-Future<void> _checkForUpdates(BuildContext context) async {
-  if (!kEnableSelfUpdater) {
+bool _updateInProgress = false;
+
+Future<void> _checkForUpdates(BuildContext context, {bool downloadAutomatically = false}) async {
+  if (!kEnableSelfUpdater || _updateInProgress) {
     return;
   }
 
   final localizations = AppLocalizations.of(context)!;
   final updateService = UpdateService();
   final navigator = Navigator.of(context, rootNavigator: true);
-
-  showUpdateProgressDialog(
-    context,
-    label: localizations.updateCheck,
-  );
-
-  try {
-    final update = await updateService.checkForUpdate();
-    if (navigator.canPop()) {
-      navigator.pop();
+  Future<T> withProgress<T>(String label, Future<T> Function() task) async {
+    final route = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(content: Row(children: [
+          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: 16),
+          Expanded(child: Text(label)),
+        ])),
+      ),
+    );
+    navigator.push(route);
+    try {
+      return await task();
+    } finally {
+      if (route.isActive) navigator.removeRoute(route);
     }
+  }
+
+  _updateInProgress = true;
+  try {
+    final update = await withProgress(localizations.updateCheck, updateService.checkForUpdate);
     if (!context.mounted) {
       return;
     }
@@ -197,7 +218,7 @@ Future<void> _checkForUpdates(BuildContext context) async {
       return;
     }
 
-    final download = await showUpdateAvailableDialog(
+    final download = downloadAutomatically || await showUpdateAvailableDialog(
       context,
       localizations,
       latestVersion: update.latestVersion,
@@ -209,20 +230,15 @@ Future<void> _checkForUpdates(BuildContext context) async {
       return;
     }
 
-    showUpdateProgressDialog(
-      context,
-      label: localizations.updateDownloadButton,
+    final downloadedApk = await withProgress(
+      localizations.updateDownloadButton,
+      () => updateService.downloadApk(update),
     );
-
-    final downloadedApk = await updateService.downloadApk(update);
-    if (navigator.canPop()) {
-      navigator.pop();
-    }
     if (!context.mounted) {
       return;
     }
 
-    final install = await showReadyToInstallDialog(
+    final install = downloadAutomatically || await showReadyToInstallDialog(
       context,
       localizations,
       latestVersion: downloadedApk.version,
@@ -244,14 +260,13 @@ Future<void> _checkForUpdates(BuildContext context) async {
           updateService.requestInstallUnknownAppsPermission(),
     );
   } catch (_) {
-    if (navigator.canPop()) {
-      navigator.pop();
-    }
     if (!context.mounted) {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(localizations.updateErrorGeneric)),
     );
+  } finally {
+    _updateInProgress = false;
   }
 }

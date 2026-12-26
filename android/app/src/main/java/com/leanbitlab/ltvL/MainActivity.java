@@ -391,7 +391,13 @@ public class MainActivity extends FlutterActivity {
                             .putString(STARTUP_APP, target).putInt(STARTUP_BOOT, boot).apply();
                     result.success(null);
                 }
-                case "installApk" -> result.success(installApk(call.arguments()));
+                case "installApk" -> {
+                    try {
+                        result.success(installApk(call.arguments()));
+                    } catch (IOException | PackageManager.NameNotFoundException | SecurityException failure) {
+                        result.error("INVALID_UPDATE", "The APK is not a signed Arc Launcher upgrade.", null);
+                    }
+                }
                 case "getPrimaryAbi" -> result.success(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : null);
                 case "requestInstallUnknownAppsPermission" -> {
                     requestInstallUnknownAppsPermission();
@@ -840,10 +846,32 @@ public class MainActivity extends FlutterActivity {
         return launchActivityFromAction(Settings.ACTION_SETTINGS);
     }
 
-    private boolean installApk(String apkPath) {
-        File apkFile = new File(apkPath);
-        if (!apkFile.exists()) {
-            return false;
+    @SuppressWarnings("deprecation")
+    private boolean installApk(String apkPath) throws IOException, PackageManager.NameNotFoundException {
+        File apkFile = new File(apkPath).getCanonicalFile();
+        File expected = new File(getFilesDir(), "updates/arc-update.apk").getCanonicalFile();
+        if (!apkFile.equals(expected) || !apkFile.isFile()) throw new SecurityException();
+
+        PackageManager manager = getPackageManager();
+        int flags = Build.VERSION.SDK_INT >= 28
+                ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        PackageInfo current = manager.getPackageInfo(getPackageName(), flags);
+        PackageInfo candidate = manager.getPackageArchiveInfo(apkFile.getPath(), flags);
+        if (candidate == null || !getPackageName().equals(candidate.packageName)) {
+            throw new SecurityException();
+        }
+        long currentVersion = Build.VERSION.SDK_INT >= 28
+                ? current.getLongVersionCode() : current.versionCode;
+        long candidateVersion = Build.VERSION.SDK_INT >= 28
+                ? candidate.getLongVersionCode() : candidate.versionCode;
+        Signature[] installed = Build.VERSION.SDK_INT >= 28 && current.signingInfo != null
+                ? current.signingInfo.getApkContentsSigners() : current.signatures;
+        Signature[] incoming = Build.VERSION.SDK_INT >= 28 && candidate.signingInfo != null
+                ? candidate.signingInfo.getApkContentsSigners() : candidate.signatures;
+        if (candidateVersion <= currentVersion || installed == null || incoming == null ||
+                installed.length == 0 || !new java.util.HashSet<>(java.util.Arrays.asList(installed))
+                .equals(new java.util.HashSet<>(java.util.Arrays.asList(incoming)))) {
+            throw new SecurityException();
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&

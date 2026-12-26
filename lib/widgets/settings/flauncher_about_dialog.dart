@@ -24,10 +24,12 @@ import '../weather_source.dart';
 
 class LTvLauncherAboutDialog extends StatelessWidget {
   final PackageInfo packageInfo;
+  final VoidCallback? onCheckForUpdates;
 
   LTvLauncherAboutDialog({
     Key? key,
     required this.packageInfo,
+    this.onCheckForUpdates,
   }) : super(key: key);
 
   @override
@@ -43,6 +45,16 @@ class LTvLauncherAboutDialog extends StatelessWidget {
       ),
       applicationLegalese: "Android TV customization by Ashik Faisal · GPL-3.0",
       children: [
+        if (onCheckForUpdates != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              autofocus: true,
+              onPressed: onCheckForUpdates,
+              icon: const Icon(Icons.system_update_alt),
+              label: Text(localizations.updateCheck),
+            ),
+          ),
         SizedBox(height: 24),
         Text(localizations.textAboutDialog("https://github.com/meddouribadis/arclauncher")),
         const Text(

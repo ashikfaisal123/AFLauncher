@@ -141,8 +141,10 @@ String? cleanReleaseNotes(String? notes) {
 }
 
 class UpdateService {
-  static const String _owner = "meddouribadis";
-  static const String _repo = "arclauncher";
+  static const String _owner = "ashikfaisal123";
+  static const String _repo = "arclauncher-2.0";
+  static const _downloadTimeout = Duration(seconds: 30);
+  static const _apkSizeLimit = 150 * 1024 * 1024;
   final FLauncherChannel _fLauncherChannel;
 
   UpdateService({FLauncherChannel? fLauncherChannel})
@@ -172,12 +174,17 @@ class UpdateService {
     }
 
     final uri = Uri.parse(update.apkUrl!);
-    final httpClient = HttpClient();
+    final httpClient = HttpClient()..connectionTimeout = _downloadTimeout;
+    File? partial;
     try {
+      if (uri.scheme != 'https' || uri.host != 'github.com' ||
+          !uri.path.startsWith('/$_owner/$_repo/releases/download/')) {
+        throw const FormatException('Unexpected Arc release download address.');
+      }
       final request = await httpClient.getUrl(uri);
       request.headers.set(HttpHeaders.acceptHeader, "application/octet-stream");
       request.headers.set(HttpHeaders.userAgentHeader, "ArcLauncher-Updater");
-      final response = await request.close();
+      final response = await request.close().timeout(_downloadTimeout);
 
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException(
@@ -192,13 +199,28 @@ class UpdateService {
         await updatesDirectory.create(recursive: true);
       }
 
-      final fileName =
-          update.apkName ?? "arclauncher-${update.latestVersion}.apk";
+      final fileName = 'arc-update.apk';
       final file = File("${updatesDirectory.path}/$fileName");
-      await response.pipe(file.openWrite());
+      partial = File('${file.path}.pending');
+      final output = await partial.open(mode: FileMode.write);
+      var received = 0;
+      try {
+        await for (final bytes in response.timeout(_downloadTimeout)) {
+          received += bytes.length;
+          if (received > _apkSizeLimit) throw const FormatException('Arc update is too large.');
+          await output.writeFrom(bytes);
+        }
+        if (received == 0 || (response.contentLength >= 0 && received != response.contentLength)) {
+          throw const FormatException('Incomplete Arc update download.');
+        }
+      } finally {
+        await output.close();
+      }
+      await partial.rename(file.path);
       return DownloadedApk(path: file.path, version: update.latestVersion);
     } finally {
-      httpClient.close();
+      httpClient.close(force: true);
+      if (partial != null && await partial.exists()) await partial.delete();
     }
   }
 
@@ -213,8 +235,8 @@ class UpdateService {
   Future<_GitHubRelease> _fetchLatestStableRelease() async {
     final uri =
         Uri.parse("https://api.github.com/repos/$_owner/$_repo/releases");
-    final httpClient = HttpClient();
     final deviceAbi = await _fLauncherChannel.getPrimaryAbi();
+    final httpClient = HttpClient()..connectionTimeout = _downloadTimeout;
 
     try {
       final request = await httpClient.getUrl(uri);
@@ -222,7 +244,7 @@ class UpdateService {
           .set(HttpHeaders.acceptHeader, "application/vnd.github+json");
       request.headers.set(HttpHeaders.userAgentHeader, "ArcLauncher-Updater");
 
-      final response = await request.close();
+      final response = await request.close().timeout(_downloadTimeout);
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException(
           "GitHub release check failed with status ${response.statusCode}",
@@ -230,7 +252,7 @@ class UpdateService {
         );
       }
 
-      final body = await utf8.decodeStream(response);
+      final body = await utf8.decodeStream(response.timeout(_downloadTimeout));
       final parsed = jsonDecode(body);
       if (parsed is! List) {
         throw const FormatException("Unexpected releases response format.");
