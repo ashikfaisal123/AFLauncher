@@ -368,17 +368,18 @@ class WallpaperService extends ChangeNotifier {
 
   (bool, int, List<String>, String) _lastRedditConfig = (false, 0, [], '');
   final _uhdPaper = UhdPaperFeed();
-  late File _uhdPaperFile;
+  late String _uhdPaperPath;
+  File get _uhdPaperFile => File('$_uhdPaperPath.${_settingsService.uhdPaperPeople().name}');
   Timer? _uhdPaperTimer;
   bool _uhdPaperBusy = false;
   int _uhdPaperGeneration = 0;
   int _uhdPaperRevision = 0;
   bool get uhdPaperBusy => _uhdPaperBusy;
-  (bool, int, String, String, String, bool)? _lastUhdPaperConfig;
-  (bool, int, String, String, String, bool) get _uhdPaperConfig => (
+  (bool, int, String, String, String, bool, UhdPaperPeople)? _lastUhdPaperConfig;
+  (bool, int, String, String, String, bool, UhdPaperPeople) get _uhdPaperConfig => (
     _settingsService.uhdPaperEnabled, _settingsService.uhdPaperInterval,
     _settingsService.uhdPaperLabel, _settingsService.uhdPaperTopics,
-    _settingsService.uhdPaperQuality, _settingsService.uhdPaperShuffle,
+    _settingsService.uhdPaperQuality, _settingsService.uhdPaperShuffle, _settingsService.uhdPaperPeople(),
   );
   (bool, int, List<String>, String) get _redditConfig => (
     _settingsService.redditWallpaperEnabled,
@@ -484,7 +485,7 @@ class WallpaperService extends ChangeNotifier {
     );
     _redditFile = newestCachedImage(_redditSlideshow.cacheDir);
     _pluginWallpaperFile = File("${directory.path}/wallpaper_plugin");
-    _uhdPaperFile = File("${directory.path}/wallpaper_uhdpaper");
+    _uhdPaperPath = "${directory.path}/wallpaper_uhdpaper";
     _initialized = true;
     await _initLocalRotation(directory);
     if (_canShowRotation &&
@@ -518,7 +519,7 @@ class WallpaperService extends ChangeNotifier {
     _lastUhdPaperConfig = config;
     _uhdPaperGeneration++;
     _uhdPaperTimer?.cancel();
-    final (enabled, minutes, _, _, _, _) = config;
+    final (enabled, minutes, _, _, _, _, _) = config;
     if (!enabled) return;
     final interval = Duration(minutes: minutes.clamp(5, 1440));
     _uhdPaperTimer = Timer.periodic(interval, (_) => unawaited(advanceUhdPaper()));
@@ -532,13 +533,13 @@ class WallpaperService extends ChangeNotifier {
     if (!_initialized || _uhdPaperBusy || !_settingsService.uhdPaperEnabled) return false;
     _uhdPaperBusy = true;
     final generation = _uhdPaperGeneration;
-    final (_, _, label, topics, quality, shuffle) = _uhdPaperConfig;
-    final pending = File('${_uhdPaperFile.path}.pending');
+    final (_, _, label, topics, quality, shuffle, people) = _uhdPaperConfig;
+    final file = _uhdPaperFile;
+    final pending = File('${file.path}.pending');
     notifyListeners();
     try {
-      final queries = topics.split(',').map((item) => item.trim())
-          .where((item) => item.isNotEmpty).toSet().toList();
-      final result = await _uhdPaper.next(label: label, queries: queries, quality: quality, shuffle: shuffle);
+      final result = await _uhdPaper.next(label: label, queries: UhdPaperFeed.parseTopics(topics),
+          quality: quality, shuffle: shuffle, people: people);
       if (result == null || !_initialized || generation != _uhdPaperGeneration) return false;
       final buffer = await ui.ImmutableBuffer.fromUint8List(result.bytes);
       try {
@@ -549,7 +550,7 @@ class WallpaperService extends ChangeNotifier {
       }
       await pending.writeAsBytes(result.bytes, flush: true);
       if (!_initialized || generation != _uhdPaperGeneration) return false;
-      pending.renameSync(_uhdPaperFile.path);
+      pending.renameSync(file.path);
       _uhdPaperRevision++;
       _uhdPaper.markDisplayed(result.post);
       await _settingsService.setUhdPaperTitle(result.post.title);

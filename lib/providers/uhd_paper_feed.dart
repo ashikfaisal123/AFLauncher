@@ -3,8 +3,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+enum UhdPaperPeople {
+  withoutPeople('Without people'),
+  withPeople('With people'),
+  any('With or without people');
+
+  const UhdPaperPeople(this.label);
+  final String label;
+}
+
 /// UHD Paper's first-party Blogger feed and public image variants.
 class UhdPaperFeed {
+  static const maxTopics = 20;
   static const topics = <String, String>{
     'Nature': 'nature',
     'Mountains': 'mountain',
@@ -23,7 +33,38 @@ class UhdPaperFeed {
     'Cars': 'car',
     'Animals': 'animal',
     'Seasonal': 'holiday',
+    'Waterfalls': 'waterfall',
+    'Lakes': 'lake',
+    'Rivers': 'river',
+    'Deserts': 'desert',
+    'Beaches': 'beach',
+    'Islands': 'island',
+    'Snow and ice': 'snow',
+    'Autumn': 'autumn',
+    'Rain': 'rain',
+    'Thunderstorms': 'lightning',
+    'Sunrise': 'sunrise',
+    'Sunset': 'sunset',
+    'Northern lights': 'aurora',
+    'Moon': 'moon',
+    'Galaxies': 'galaxy',
+    'Nebulae': 'nebula',
+    'Flowers': 'flower',
+    'Underwater': 'underwater',
+    'Birds': 'bird',
+    'Butterflies': 'butterfly',
+    'Geometric patterns': 'geometric',
+    'Neon abstract': 'neon abstract',
+    'Fractals': 'fractal',
+    'Bokeh': 'bokeh',
+    'Pixel landscapes': 'pixel landscape',
+    'Black and white': 'black and white',
   };
+
+  static List<String> parseTopics(String value) => value.split(',')
+      .map((query) => query.trim())
+      .where((query) => query.isNotEmpty)
+      .toSet().take(maxTopics).toList();
   static const labels = <String, String>{
     'Desktop · 4K collection': '4K-Wallpaper',
     'Desktop · 8K collection': '8K-Wallpaper',
@@ -101,6 +142,7 @@ class UhdPaperFeed {
         published is Map ? DateTime.tryParse('${published[r'$t']}') : null,
         labels.contains('8K-Wallpaper'),
         postUrl,
+        labels.whereType<String>().join(' '),
       ));
     }
     return result;
@@ -111,19 +153,24 @@ class UhdPaperFeed {
     required List<String> queries,
     required String quality,
     required bool shuffle,
+    required UhdPaperPeople people,
   }) async {
-    final key = jsonEncode([label, queries, quality, shuffle]);
+    final search = queries.isEmpty ? [''] : queries.take(maxTopics).toList();
+    final key = jsonEncode([label, search, quality, shuffle, people.name]);
     final client = HttpClient()..connectionTimeout = _requestTimeout;
     try {
       if (_key != key || _loadedAt == null ||
           DateTime.now().difference(_loadedAt!) >= const Duration(minutes: 30)) {
-        final results = await Future.wait([
-          for (final query in queries.isEmpty ? [''] : queries.take(8))
-            _fetch(client, label, query),
-        ]);
+        final results = <List<UhdPaperPost>>[];
+        for (var offset = 0; offset < search.length; offset += 5) {
+          results.addAll(await Future.wait(
+            search.skip(offset).take(5).map((query) => _fetch(client, label, query)),
+          ));
+        }
         final merged = {
           for (final list in results)
-            for (final post in list) post.preview: post,
+            for (final post in list)
+              if (post.matchesPeople(people)) post.preview: post,
         }.values.toList();
         if (merged.isNotEmpty || _key != key) {
           if (_key != key) _recent.clear();
@@ -208,12 +255,39 @@ class UhdPaperFeed {
 }
 
 class UhdPaperPost {
-  const UhdPaperPost(this.preview, this.title, this.published, this.is8k, this.url);
+  const UhdPaperPost(this.preview, this.title, this.published, this.is8k, this.url, [this.labels = '']);
   final Uri preview;
   final String title;
   final DateTime? published;
   final bool is8k;
   final Uri? url;
+  final String labels;
+
+  static final _people = RegExp(
+    r'\b(person|people|humans?|girls?|boys?|women|woman|men|man|child|children|'
+    r'portrait|selfie|faces?|couple|family|crowd|cosplay|actor|actress|astronaut|'
+    r'warrior|soldier|knight|samurai|elf|character|superhero|silhouette|hiker|'
+    r'surfer|rider|dancer|singer|pedestrian|photographer|figure)\b',
+  );
+  static final _nonPeople = RegExp(
+    r'\b(nature|landscapes?|mountains?|forests?|lakes?|waterfalls?|rivers?|'
+    r'ocean|seascape|islands?|beach|desert|dunes|aurora|nebula|galax(?:y|ies)|'
+    r'planets?|moon|stars?|night sky|sunrise|sunset|flowers?|leaves|snow|'
+    r'animals?|birds?|butterfl(?:y|ies)|underwater|coral|lightning|abstract|'
+    r'geometric|fractals?|bokeh|textures?|minimalism)\b',
+  );
+  static final _ambiguous = RegExp(r'\b(anime|manga|games?|gaming|movies?|film|fantasy|fan art)\b');
+
+  /// Uses titles and labels. Specific filters leave unclassified posts out.
+  bool matchesPeople(UhdPaperPeople filter) {
+    if (filter == UhdPaperPeople.any) return true;
+    final description = '$title $labels ${preview.path} ${url?.path ?? ''}'
+        .toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
+    final hasPeople = _people.hasMatch(description);
+    return filter == UhdPaperPeople.withPeople
+        ? hasPeople
+        : !hasPeople && !_ambiguous.hasMatch(description) && _nonPeople.hasMatch(description);
+  }
 
   Iterable<Uri> variants(String quality) sync* {
     // Current feed images have extensionless paths. Older entries may already

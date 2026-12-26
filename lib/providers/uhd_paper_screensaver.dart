@@ -13,26 +13,31 @@ class UhdPaperScreensaver extends ChangeNotifier {
 
   final SettingsService _settings;
   final _feed = UhdPaperFeed();
-  late final Future<File> _cache = getApplicationSupportDirectory().then(
-      (directory) => File('${directory.path}/arc_saver_uhdpaper'));
+  Future<File> _cache(UhdPaperPeople people) => getApplicationSupportDirectory().then(
+      (directory) => File('${directory.path}/arc_saver_uhdpaper.${people.name}'));
+  UhdPaperPeople get _people => _settings.uhdPaperPeople(screensaver: true);
   Object? _imageOptions;
-  ImageProvider? image;
+  ImageProvider? _image;
+  UhdPaperPeople? _imagePeople;
+  ImageProvider? get image => _imagePeople == _people ? _image : null;
   bool busy = false;
   bool _disposed = false;
 
   Future<void> prepare() async {
     if (_disposed || busy) return;
     try {
-      final file = await _cache;
-      if (_disposed || busy) return;
+      final people = _people;
+      final file = await _cache(people);
+      if (_disposed || busy || people != _people) return;
       if (image == null && await file.exists()) {
         final bytes = await file.readAsBytes();
-        if (_disposed || busy) return;
-        image = ResizeImage(MemoryImage(bytes), width: 3840, allowUpscaling: false);
+        if (_disposed || busy || people != _people) return;
+        _image = ResizeImage(MemoryImage(bytes), width: 3840, allowUpscaling: false);
+        _imagePeople = people;
         notifyListeners();
       }
       final settings = _settings.uhdPaperOptions(screensaver: true);
-      final options = (settings.label, settings.topics, settings.quality, settings.shuffle);
+      final options = (settings.label, settings.topics, settings.quality, settings.shuffle, people);
       if (image == null || _imageOptions != options ||
           DateTime.now().difference(await file.lastModified()) >= Duration(minutes: settings.interval)) {
         await next();
@@ -49,12 +54,14 @@ class UhdPaperScreensaver extends ChangeNotifier {
     File? pending;
     try {
       final settings = _settings.uhdPaperOptions(screensaver: true);
-      final options = (settings.label, settings.topics, settings.quality, settings.shuffle);
+      final people = _people;
+      final options = (settings.label, settings.topics, settings.quality, settings.shuffle, people);
       final result = await _feed.next(
         label: settings.label,
-        queries: settings.topics.split(',').map((theme) => theme.trim()).where((theme) => theme.isNotEmpty).toSet().toList(),
+        queries: UhdPaperFeed.parseTopics(settings.topics),
         quality: settings.quality,
         shuffle: settings.shuffle,
+        people: people,
       );
       if (result == null || _disposed) return false;
       final buffer = await ui.ImmutableBuffer.fromUint8List(result.bytes);
@@ -64,16 +71,17 @@ class UhdPaperScreensaver extends ChangeNotifier {
       } finally {
         buffer.dispose();
       }
-      final file = await _cache;
+      final file = await _cache(people);
       final staged = pending = File('${file.path}.pending');
       await staged.writeAsBytes(result.bytes, flush: true);
       final current = _settings.uhdPaperOptions(screensaver: true);
-      if (_disposed || options != (current.label, current.topics, current.quality, current.shuffle)) return false;
+      if (_disposed || options != (current.label, current.topics, current.quality, current.shuffle, _people)) return false;
       staged.renameSync(file.path);
       _feed.markDisplayed(result.post);
       _imageOptions = options;
-      final previous = image;
-      image = ResizeImage(MemoryImage(result.bytes), width: 3840, allowUpscaling: false);
+      final previous = _image;
+      _image = ResizeImage(MemoryImage(result.bytes), width: 3840, allowUpscaling: false);
+      _imagePeople = people;
       if (previous != null) await previous.evict();
       return true;
     } catch (_) {

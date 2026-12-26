@@ -28,6 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/home_icon_style.dart';
 import '../models/screensaver_widget_style.dart';
 import '../models/status_bar_layout.dart';
+import 'uhd_paper_feed.dart';
 
 const _appHighlightAnimationEnabledKey = "app_highlight_animation_enabled";
 const _appKeyClickEnabledKey = "app_key_click_enabled";
@@ -792,6 +793,10 @@ class SettingsService extends ChangeNotifier {
   String get uhdPaperLabel => _sharedPreferences.getString('uhdpaper_label') ?? '4K-Wallpaper';
   String get uhdPaperTopics => _sharedPreferences.getString('uhdpaper_topics') ?? 'nature,dark abstract';
   bool get uhdPaperShuffle => _sharedPreferences.getBool('uhdpaper_shuffle') ?? true;
+  UhdPaperPeople uhdPaperPeople({bool screensaver = false}) =>
+      UhdPaperPeople.values.asNameMap()[
+        _sharedPreferences.getString(screensaver ? 'uhdpaper_saver_people' : 'uhdpaper_people')
+      ] ?? UhdPaperPeople.withoutPeople;
   String? get uhdPaperTitle => _sharedPreferences.getString('uhdpaper_title');
   static const uhdPaperSaverBackground = 'UHD Paper';
 
@@ -818,13 +823,16 @@ class SettingsService extends ChangeNotifier {
   }
 
   Future<void> setUhdPaperOptions({bool screensaver = false, int? interval, String? quality, String? label,
-      String? topics, bool? shuffle}) async {
+      String? topics, bool? shuffle, UhdPaperPeople? people}) async {
     final prefix = screensaver ? 'uhdpaper_saver_' : 'uhdpaper_';
     if (interval != null) await _sharedPreferences.setInt('${prefix}interval', interval);
     if (quality != null) await _sharedPreferences.setString('${prefix}quality', quality);
     if (label != null) await _sharedPreferences.setString('${prefix}label', label);
-    if (topics != null) await _sharedPreferences.setString('${prefix}topics', topics);
+    if (topics != null) {
+      await _sharedPreferences.setString('${prefix}topics', UhdPaperFeed.parseTopics(topics).join(','));
+    }
     if (shuffle != null) await _sharedPreferences.setBool('${prefix}shuffle', shuffle);
+    if (people != null) await _sharedPreferences.setString('${prefix}people', people.name);
     notifyListeners();
   }
 

@@ -39,24 +39,29 @@ class UhdPaperPanelPage extends StatelessWidget {
       );
 
   Future<void> _topics(BuildContext context, SettingsService settings) async {
-    final selected = settings.uhdPaperOptions(screensaver: screensaver).topics
-        .split(',').where((s) => s.isNotEmpty).toSet();
+    final selected = UhdPaperFeed.parseTopics(
+      settings.uhdPaperOptions(screensaver: screensaver).topics,
+    ).toSet();
     final result = await showDialog<String>(
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('Choose up to eight themes'),
+          title: Text('Themes · ${selected.length}/${UhdPaperFeed.maxTopics}'),
           content: SizedBox(
             width: 360,
             height: 300,
             child: ListView(
               children: [
-                for (final topic in UhdPaperFeed.topics.entries)
+                for (final topic in {
+                  ...UhdPaperFeed.topics,
+                  for (final query in selected.where((query) => !UhdPaperFeed.topics.containsValue(query)))
+                    query: query,
+                }.entries)
                   CheckboxListTile(
                     autofocus: topic.key == UhdPaperFeed.topics.keys.first,
                     title: Text(topic.key),
                     value: selected.contains(topic.value),
-                    onChanged: selected.contains(topic.value) || selected.length < 8
+                    onChanged: selected.contains(topic.value) || selected.length < UhdPaperFeed.maxTopics
                         ? (checked) => update(() {
                             if (checked == true) {
                               selected.add(topic.value);
@@ -71,8 +76,9 @@ class UhdPaperPanelPage extends StatelessWidget {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancel')),
+            TextButton(onPressed: () => update(selected.clear), child: const Text('Clear all')),
             TextButton(
-              onPressed: () => Navigator.pop(dialog, selected.take(8).join(',')),
+              onPressed: () => Navigator.pop(dialog, selected.join(',')),
               child: const Text('Save'),
             ),
           ],
@@ -91,9 +97,9 @@ class UhdPaperPanelPage extends StatelessWidget {
         content: TextFormField(
           initialValue: value,
           autofocus: true,
-          maxLength: 240,
+          maxLength: 480,
           decoration: const InputDecoration(
-            helperText: 'Separate themes with commas. Leave blank for any theme.',
+            helperText: 'Up to 20 comma-separated themes. Leave blank for any theme.',
           ),
           onChanged: (text) => value = text,
           onFieldSubmitted: (text) => Navigator.pop(dialog, text),
@@ -105,9 +111,7 @@ class UhdPaperPanelPage extends StatelessWidget {
       ),
     );
     if (result != null) {
-      final queries = result.split(',').map((query) => query.trim()).where((query) => query.isNotEmpty)
-          .toSet().take(8).join(',');
-      await settings.setUhdPaperOptions(screensaver: screensaver, topics: queries);
+      await settings.setUhdPaperOptions(screensaver: screensaver, topics: result);
     }
   }
 
@@ -121,7 +125,8 @@ class UhdPaperPanelPage extends StatelessWidget {
     final collection = _collections.entries.where((entry) => entry.value == options.label).firstOrNull;
     final intervals = screensaver ? {'1 minute': 1, ..._intervals} : _intervals;
     final interval = intervals.entries.where((entry) => entry.value == options.interval).firstOrNull;
-    final topics = options.topics.split(',').where((item) => item.isNotEmpty).length;
+    final topics = UhdPaperFeed.parseTopics(options.topics).length;
+    final people = settings.uhdPaperPeople(screensaver: screensaver);
     final title = screensaver ? null : settings.uhdPaperTitle;
     return Column(
       children: [
@@ -149,6 +154,17 @@ class UhdPaperPanelPage extends StatelessWidget {
                 title: const Text('Themes'),
                 subtitle: Text(topics == 0 ? 'Any theme' : '$topics selected'),
                 onPressed: () => _topics(context, settings),
+              ),
+              FocusableSettingsTile(
+                title: const Text('People in wallpapers'),
+                subtitle: Text(people.label),
+                onPressed: () async {
+                  final value = await _pick(context, 'People in wallpapers · title and tag filter',
+                    {for (final filter in UhdPaperPeople.values) filter.label: filter}, people);
+                  if (value != null) {
+                    await settings.setUhdPaperOptions(screensaver: screensaver, people: value);
+                  }
+                },
               ),
               FocusableSettingsTile(
                 title: const Text('Search keywords'),
