@@ -126,20 +126,25 @@ class SettingsPanelPage extends StatelessWidget {
                 FocusableSettingsTile(
                   leading: const Icon(Icons.info_outline),
                   title: Text(localizations.aboutFlauncher, style: Theme.of(context).textTheme.bodyMedium),
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (dialog) => FutureBuilder<PackageInfo>(
-                      future: PackageInfo.fromPlatform(),
-                      builder: (context, snapshot) => snapshot.connectionState == ConnectionState.done && snapshot.hasData
-                          ? LTvLauncherAboutDialog(
-                              packageInfo: snapshot.data!,
-                              onCheckForUpdates: kEnableSelfUpdater ? () {
-                                Navigator.of(dialog).pop();
-                                _checkForUpdates(context, downloadAutomatically: true);
-                              } : null,
-                            )
-                          : Container(),
-                    )))
+                  onPressed: () async {
+                    final check = await showDialog<bool>(
+                      context: context,
+                      builder: (dialog) => FutureBuilder<PackageInfo>(
+                        future: PackageInfo.fromPlatform(),
+                        builder: (_, snapshot) => snapshot.hasData
+                            ? LTvLauncherAboutDialog(
+                                packageInfo: snapshot.data!,
+                                onCheckForUpdates: kEnableSelfUpdater
+                                    ? () => Navigator.of(dialog).pop(true)
+                                    : null,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    );
+                    if (check == true && context.mounted) {
+                      await _checkForUpdates(context, downloadAutomatically: true);
+                    }
+                  })
       ])))
     ]);
   }
