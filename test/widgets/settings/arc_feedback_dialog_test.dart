@@ -1,14 +1,15 @@
 import 'package:arclauncher/widgets/settings/arc_feedback_dialog.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('builds a public issue draft with encoded details and the Arc version', () {
-    final uri = arcFeedbackIssueUri(
-      ArcFeedbackKind.feedback, ' Theme & voice #1 ', 'Dark mode +\nSecond line', '2.1.36 (4246)',
-    );
-    expect(uri.host, 'github.com');
-    expect(uri.path, '/ashikfaisal123/arclauncher-2.0/issues/new');
-    expect(uri.queryParameters['title'], '[Feedback] Theme & voice #1');
-    expect(uri.queryParameters['body'], 'Dark mode +\nSecond line\n\nArc Launcher: 2.1.36 (4246)');
-  });
+  for (final kind in ArcFeedbackKind.values) {
+    testWidgets('${kind.label} displays the Anonymeter QR code', (tester) async {
+      await tester.pumpWidget(MaterialApp(home: ArcFeedbackDialog(kind: kind)));
+      expect(find.text(kind.label), findsOneWidget);
+      expect(find.text('anonymeter.com/f/j7jukyn5zp'), findsOneWidget);
+      expect(find.bySemanticsLabel('QR code for the Arc Launcher Anonymeter form'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+    });
+  }
 }

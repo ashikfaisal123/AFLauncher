@@ -62,10 +62,7 @@ class LTvLauncherAboutDialog extends StatelessWidget {
             child: TextButton(
               onPressed: () => showDialog<void>(
                 context: context,
-                builder: (_) => ArcFeedbackDialog(
-                  kind: kind,
-                  version: '${packageInfo.version} (${packageInfo.buildNumber})',
-                ),
+                builder: (_) => ArcFeedbackDialog(kind: kind),
               ),
               child: Text(kind.label),
             ),

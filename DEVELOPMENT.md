@@ -10,8 +10,6 @@ Build the signed GitHub APK with `--dart-define=ENABLE_SELF_UPDATER=true`. Give 
 
 **About → Check for updates** downloads a matching newer Stable release. Android validates and installs the package after system approval.
 
-## In-app GitHub feedback
+## Feedback form
 
-Register a GitHub App, enable device flow, grant repository Issues read/write access, and install it only on `ashikfaisal123/arclauncher-2.0`. Build Arc with `--dart-define=ARC_FEEDBACK_GITHUB_CLIENT_ID=<public-client-id>`. The client ID is public. The app uses GitHub's device code flow and holds the user's access token in memory for the current Arc process.
-
-To verify the full delivery path, enable GitHub email notifications for all activity on the repository using the recipient's account. Send a marked test from Arc while signed in as a different GitHub user, record the issue number returned by Arc, and check the recipient's inbox for the GitHub message.
+Both About feedback entries display the bundled Anonymeter QR code. If the form address changes, regenerate the PNG with the new HTTPS URL and update the address shown below the code.

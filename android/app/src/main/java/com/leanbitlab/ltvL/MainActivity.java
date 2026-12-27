@@ -172,8 +172,6 @@ public class MainActivity extends FlutterActivity {
     // awaits it while the system picker is on screen.
     private static final int REQUEST_CODE_FILE_EXPLORER = 4002;
     private static final int REQUEST_CODE_VIDEO_FOLDER = 4902;
-    private static final int REQUEST_CODE_FEEDBACK_SPEECH = 4910;
-    private MethodChannel.Result pendingFeedbackSpeech;
     private MethodChannel.Result pendingFileExplorerResult;
 
     // singleTask: a repeated HOME press with the launcher on screen arrives here, not in onResume.
@@ -401,15 +399,6 @@ public class MainActivity extends FlutterActivity {
                     }
                 }
                 case "getPrimaryAbi" -> result.success(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : null);
-                case "arcFeedbackDictate" -> startFeedbackSpeech(result);
-                case "arcOpenFeedbackIssue" -> {
-                    String address = call.arguments();
-                    Uri page = address == null ? Uri.EMPTY : Uri.parse(address);
-                    result.success("https".equals(page.getScheme()) &&
-                            "github.com".equals(page.getHost()) &&
-                            "/ashikfaisal123/arclauncher-2.0/issues/new".equals(page.getPath()) &&
-                            tryStartActivity(new Intent(Intent.ACTION_VIEW, page)));
-                }
                 case "requestInstallUnknownAppsPermission" -> {
                     requestInstallUnknownAppsPermission();
                     result.success(null);
@@ -1016,15 +1005,6 @@ public class MainActivity extends FlutterActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == REQUEST_CODE_FEEDBACK_SPEECH && pendingFeedbackSpeech != null) {
-            MethodChannel.Result result = pendingFeedbackSpeech;
-            pendingFeedbackSpeech = null;
-            java.util.List<String> phrases = resultCode == RESULT_OK && data != null
-                    ? data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
-                    : null;
-            result.success(phrases == null || phrases.isEmpty() ? null : phrases.get(0));
-            return;
-        }
         if(installedWidgets!=null && installedWidgets.onActivityResult(requestCode,resultCode)) return;
         if (requestCode == ARC_WIDGET_PHOTOS && pendingWidgetPhotos != null) {
             var result = pendingWidgetPhotos;
@@ -1055,24 +1035,6 @@ public class MainActivity extends FlutterActivity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
-    }
-
-    private void startFeedbackSpeech(MethodChannel.Result result) {
-        if (pendingFeedbackSpeech != null) {
-            result.error("speech_busy", "Voice input is already open.", null);
-            return;
-        }
-        Intent speech = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                          android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-        pendingFeedbackSpeech = result;
-        try {
-            startActivityForResult(speech, REQUEST_CODE_FEEDBACK_SPEECH);
-        } catch (ActivityNotFoundException | SecurityException unavailable) {
-            pendingFeedbackSpeech = null;
-            result.error("speech_unavailable", "Android voice input is unavailable.", null);
-        }
     }
 
     private WidgetStream widgetStream;
