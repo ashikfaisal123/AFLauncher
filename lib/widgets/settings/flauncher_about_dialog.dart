@@ -21,6 +21,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:arclauncher/l10n/app_localizations.dart';
 
 import '../weather_source.dart';
+import 'arc_feedback_dialog.dart';
 
 class LTvLauncherAboutDialog extends StatelessWidget {
   final PackageInfo packageInfo;
@@ -53,6 +54,20 @@ class LTvLauncherAboutDialog extends StatelessWidget {
               onPressed: onCheckForUpdates,
               icon: const Icon(Icons.system_update_alt),
               label: Text(localizations.updateCheck),
+            ),
+          ),
+        for (final kind in ArcFeedbackKind.values)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => ArcFeedbackDialog(
+                  kind: kind,
+                  version: '${packageInfo.version} (${packageInfo.buildNumber})',
+                ),
+              ),
+              child: Text(kind.label),
             ),
           ),
         SizedBox(height: 24),
