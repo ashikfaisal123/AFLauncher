@@ -15,6 +15,7 @@ enum UhdPaperPeople {
 /// UHD Paper's first-party Blogger feed and public image variants.
 class UhdPaperFeed {
   static const maxTopics = 20;
+  static const cacheVersion = 'family-v2';
   static const topics = <String, String>{
     'Nature': 'nature',
     'Mountains': 'mountain',
@@ -100,23 +101,31 @@ class UhdPaperFeed {
     if (entries is! List) return [];
     final result = <UhdPaperPost>[];
     final imageTag = RegExp(
-      r'''<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']''',
+      r'''<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*>''',
+      caseSensitive: false,
+    );
+    final imageDescription = RegExp(
+      r'''\b(?:alt|title)\s*=\s*(?:"([^"]*)"|'([^']*)')''',
       caseSensitive: false,
     );
     for (final entry in entries.whereType<Map>()) {
       final categories = entry['category'];
       if (categories is! List) continue;
-      final labels = categories.whereType<Map>().map((item) => item['term']).toSet();
-      if (!labels.contains('SFW') || labels.contains('NSFW')) continue;
+      final labels = categories.whereType<Map>().map((item) => item['term'])
+          .whereType<String>().toSet();
+      if (!labels.any((label) => label.trim().toLowerCase() == 'sfw')) continue;
       final content = entry['content'];
       if (content is! Map<String, dynamic> || content[r'$t'] is! String) continue;
       Uri? preview;
+      var description = '';
       for (final match in imageTag.allMatches(content[r'$t'] as String)) {
         final raw = match[1]!.replaceAll('&amp;', '&');
         final uri = Uri.tryParse(raw.startsWith('//') ? 'https:$raw' : raw);
         if (uri != null && uri.scheme == 'https' && uri.host == _imageHost &&
             uri.path.startsWith('/wallpaper/')) {
           preview = uri;
+          description = imageDescription.allMatches(match[0]!)
+              .map((attribute) => attribute[1] ?? attribute[2] ?? '').join(' ');
           break;
         }
       }
@@ -136,14 +145,15 @@ class UhdPaperFeed {
           }
         }
       }
-      result.add(UhdPaperPost(
+      final post = UhdPaperPost(
         preview,
         title is Map && title[r'$t'] is String ? title[r'$t'] as String : 'UHD Paper',
         published is Map ? DateTime.tryParse('${published[r'$t']}') : null,
         labels.contains('8K-Wallpaper'),
         postUrl,
-        labels.whereType<String>().join(' '),
-      ));
+        '${labels.join(' ')} $description',
+      );
+      if (post.isFamilyWallpaper) result.add(post);
     }
     return result;
   }
@@ -278,11 +288,28 @@ class UhdPaperPost {
   );
   static final _ambiguous = RegExp(r'\b(anime|manga|games?|gaming|movies?|film|fantasy|fan art)\b');
 
-  /// Uses titles and labels. Specific filters leave unclassified posts out.
+  static final _adult = RegExp(
+    r'\b(nsfw|18\s*plus|r\s*18|adult|mature|explicit|nudes?|nudity|naked|'
+    r'erotic|porn\w*|hentai|ecchi|boudoir|lingerie|pin\s*up|sensual|'
+    r'suggestive|bikinis?|sexual\w*|lewd|uncensored)\b',
+  );
+  static final _animated = RegExp(
+    r'\b(anime|manga|manhwa|cartoons?|animation|animated|fan\s*art|'
+    r'chibi|waifu|vtuber|comics?|cosplay|human render)\b',
+  );
+
+  String get _description => '$title $labels ${preview.path} ${url?.path ?? ''}'
+      .toLowerCase().replaceAll('+', ' plus ').replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
+
+  // Animation labels seldom indicate whether an illustrated person is present.
+  bool get isFamilyWallpaper => !_adult.hasMatch(_description) &&
+      !_animated.hasMatch(_description) && !preview.path.toLowerCase().endsWith('.gif');
+
+  /// Uses feed metadata. Specific people filters leave unclassified posts out.
   bool matchesPeople(UhdPaperPeople filter) {
+    if (!isFamilyWallpaper) return false;
     if (filter == UhdPaperPeople.any) return true;
-    final description = '$title $labels ${preview.path} ${url?.path ?? ''}'
-        .toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
+    final description = _description;
     final hasPeople = _people.hasMatch(description);
     return filter == UhdPaperPeople.withPeople
         ? hasPeople

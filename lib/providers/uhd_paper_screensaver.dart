@@ -14,7 +14,7 @@ class UhdPaperScreensaver extends ChangeNotifier {
   final SettingsService _settings;
   final _feed = UhdPaperFeed();
   Future<File> _cache(UhdPaperPeople people) => getApplicationSupportDirectory().then(
-      (directory) => File('${directory.path}/arc_saver_uhdpaper.${people.name}'));
+      (directory) => File('${directory.path}/arc_saver_uhdpaper.${UhdPaperFeed.cacheVersion}.${people.name}'));
   UhdPaperPeople get _people => _settings.uhdPaperPeople(screensaver: true);
   Object? _imageOptions;
   ImageProvider? _image;

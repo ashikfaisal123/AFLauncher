@@ -22,4 +22,20 @@ void main() {
     expect(matches('Quiet beach', UhdPaperPeople.withPeople), isFalse);
     expect(matches('Untitled', UhdPaperPeople.any), isTrue);
   });
+
+  test('SFW labels do not override adult and animated artwork signals', () {
+    const feed = r'''
+    {"feed":{"entry":[
+      {"category":[{"term":"SFW"}],"title":{"$t":"Mountain lake"},
+       "content":{"$t":"<img src='https://img.uhdpaper.com/wallpaper/1.jpg'>"}},
+      {"category":[{"term":"SFW"}],"title":{"$t":"Sunset"},
+       "content":{"$t":"<img src='https://img.uhdpaper.com/wallpaper/2.jpg' alt='Anime character'>"}},
+      {"category":[{"term":"SFW"},{"term":"18+"}],"title":{"$t":"Moonlight"},
+       "content":{"$t":"<img src='https://img.uhdpaper.com/wallpaper/3.jpg'>"}},
+      {"category":[{"term":"SFW"},{"term":"nsfw"}],"title":{"$t":"Forest"},
+       "content":{"$t":"<img src='https://img.uhdpaper.com/wallpaper/4.jpg'>"}}
+    ]}}
+    ''';
+    expect(UhdPaperFeed.parse(feed).map((post) => post.title), ['Mountain lake']);
+  });
 }

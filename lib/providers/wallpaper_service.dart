@@ -404,7 +404,8 @@ class WallpaperService extends ChangeNotifier {
   (bool, int, List<String>, String) _lastRedditConfig = (false, 0, [], '');
   final _uhdPaper = UhdPaperFeed();
   late String _uhdPaperPath;
-  File get _uhdPaperFile => File('$_uhdPaperPath.${_settingsService.uhdPaperPeople().name}');
+  File get _uhdPaperFile =>
+      File('$_uhdPaperPath.${UhdPaperFeed.cacheVersion}.${_settingsService.uhdPaperPeople().name}');
   Timer? _uhdPaperTimer;
   bool _uhdPaperBusy = false;
   int _uhdPaperGeneration = 0;
