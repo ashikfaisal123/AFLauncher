@@ -1,5 +1,7 @@
 # Arc Launcher 2.0
 
+![Arc Launcher 2.0 — neon ink artwork](docs/images/arc-launcher-2.0-brand.webp)
+
 An independent Android TV edition by **Ashik Faisal**, based on [Arc Launcher 1.3.0](https://github.com/meddouribadis/arclauncher) and its upstream launcher projects.
 
 This edition includes wallpaper rotation and live wallpapers, optional TV widgets and screensavers, original and themed app icons, Arc Icon Match, remote shortcuts, and display tools. Closing running apps requires an approved root grant. Other features follow the permissions and capabilities of the device.
