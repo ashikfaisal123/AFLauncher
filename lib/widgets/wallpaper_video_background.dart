@@ -112,7 +112,9 @@ class _WallpaperVideoBackgroundState extends State<WallpaperVideoBackground>
   Future<void> _initController() async {
     final VideoPlayerController controller;
     final uri = widget.uri;
-    if (uri != null && Uri.parse(uri).pathSegments.firstOrNull == 'tree') {
+    final resource = uri == null ? null : Uri.parse(uri);
+    if (uri != null && (resource!.pathSegments.firstOrNull == 'tree' ||
+        (resource.scheme == 'file' && widget.plays > 0))) {
       _decoderOwner = this;
       _usingFolderPlayer = true;
       try {
@@ -131,11 +133,12 @@ class _WallpaperVideoBackgroundState extends State<WallpaperVideoBackground>
       }
       return;
     }
-    if (uri != null) {
-      final resource = Uri.parse(uri);
-      controller = resource.scheme == 'content'
-          ? VideoPlayerController.contentUri(resource)
-          : VideoPlayerController.networkUrl(resource);
+    if (resource != null) {
+      controller = switch (resource.scheme) {
+        'file' => VideoPlayerController.file(File.fromUri(resource)),
+        'content' => VideoPlayerController.contentUri(resource),
+        _ => VideoPlayerController.networkUrl(resource),
+      };
     } else {
       controller = VideoPlayerController.file(widget.file!);
     }

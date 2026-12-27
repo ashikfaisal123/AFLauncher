@@ -463,10 +463,28 @@ public class MainActivity extends FlutterActivity {
                         try {
                             var media = new ArrayList<Map<String, String>>();
                             Uri tree = Uri.parse(folder);
-                            listFolderMedia(tree, DocumentsContract.getTreeDocumentId(tree), "", pictures,
-                                    media, new java.util.HashSet<>());
+                            if ("file".equals(tree.getScheme())) {
+                                var base = new File(getFilesDir(), "arc-public-media").toPath();
+                                var selected = new File(tree.getPath()).toPath().normalize();
+                                if (!selected.startsWith(base)) throw new SecurityException("Outside bundled media");
+                                try (var paths = java.nio.file.Files.walk(selected)) {
+                                    paths.filter(java.nio.file.Files::isRegularFile).forEach(path -> {
+                                        String name = path.getFileName().toString();
+                                        String mime = android.webkit.MimeTypeMap.getSingleton()
+                                                .getMimeTypeFromExtension(name.substring(name.lastIndexOf('.') + 1)
+                                                        .toLowerCase(java.util.Locale.ROOT));
+                                        if (mime == null || !mime.startsWith(pictures ? "image/" : "video/")) return;
+                                        var relative = selected.relativize(path);
+                                        media.add(Map.of("name", name, "category", relative.getNameCount() > 1
+                                                ? relative.getName(0).toString() : "", "uri", Uri.fromFile(path.toFile()).toString()));
+                                    });
+                                }
+                            } else {
+                                listFolderMedia(tree, DocumentsContract.getTreeDocumentId(tree), "", pictures,
+                                        media, new java.util.HashSet<>());
+                            }
                             mainHandler.post(() -> result.success(media));
-                        } catch (RuntimeException failure) {
+                        } catch (IOException | RuntimeException failure) {
                             mainHandler.post(() -> result.error("folder_unavailable",
                                     "Choose the media folder again", null));
                         }

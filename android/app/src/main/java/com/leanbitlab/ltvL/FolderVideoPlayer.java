@@ -37,8 +37,11 @@ final class FolderVideoPlayer {
     void play(String source, int plays, MethodChannel.Result result) {
         close();
         Uri uri = Uri.parse(source);
-        if (!"content".equals(uri.getScheme())) {
-            result.error("bad_video_uri", "Expected a file from Android Files", null);
+        boolean bundledFile = "file".equals(uri.getScheme()) && uri.getPath() != null
+                && new java.io.File(uri.getPath()).toPath().normalize().startsWith(
+                        new java.io.File(context.getFilesDir(), "arc-public-media").toPath());
+        if (!"content".equals(uri.getScheme()) && !bundledFile) {
+            result.error("bad_video_uri", "Expected a selected or bundled video", null);
             return;
         }
         pending = result;
