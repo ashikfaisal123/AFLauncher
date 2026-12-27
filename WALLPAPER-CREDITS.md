@@ -1,4 +1,19 @@
-# Arc wallpaper credits
+# Arc wallpaper and looping video credits
+
+## Lenovo library
+
+[Download the Lenovo library](https://github.com/ashikfaisal123/arclauncher-2.0/releases/download/lenovo-media-library-v1/arc-lenovo-media-library.zip). Extract it, then use **Choose picture folder** or **Choose video folder** in Arc. Home and Screensaver can use these folders independently.
+
+| Files | Source record |
+|---|---|
+| Eight landscape wallpapers | [UHD Paper](https://www.uhdpaper.com/). Original filenames retain the catalog identifiers. |
+| `thumb-1920-1380020.png`, `uwshot-2266-crop.png`, `uwshot-2417-crop.png` | Lenovo library. The original source and creator could not be verified from the saved files. |
+| `1409899-uhd_3840_2160_25fps.mp4`, `2094757-hd_1920_1080_30fps.mp4` | [Pexels video catalog](https://www.pexels.com/videos/). Source IDs are retained in the filenames. |
+| `174773-852018365.mp4`, `197911-906226422.mp4`, `200244-912370046.mp4`, `71122-537102350_medium.mp4` | [Pixabay video catalog](https://pixabay.com/videos/). Source IDs are retained in the filenames. |
+
+Individual video creators could not be verified from the saved files. The exported loops contain video only.
+
+## Original Arc wallpaper pack
 
 The numbered files correspond to these Unsplash photo pages.
 
