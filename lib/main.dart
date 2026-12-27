@@ -42,6 +42,8 @@ Future<void> main() async {
   initializeDateFormatting();
 
   final sharedPreferences = await SharedPreferences.getInstance();
+  final settingsService = SettingsService(sharedPreferences);
+  await settingsService.applyPrimaryWallpaperDefaults();
   final fLauncherChannel = FLauncherChannel();
   final fLauncherDatabase = FLauncherDatabase(connect());
 
@@ -53,7 +55,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AppFolders(sharedPreferences)),
         ChangeNotifierProvider.value(value: clockService),
         ChangeNotifierProvider(
-            create: (_) => SettingsService(sharedPreferences),
+            create: (_) => settingsService,
             lazy: false),
         ChangeNotifierProvider(create: (context) => UhdPaperScreensaver(context.read<SettingsService>())),
         ChangeNotifierProvider(create: (_) => AppsService(fLauncherChannel, fLauncherDatabase)),

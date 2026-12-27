@@ -907,7 +907,11 @@ class WallpaperService extends ChangeNotifier {
       } else if (_wallpaperFile.existsSync()) {
         newWallpaper = FileImage(_wallpaperFile); // Fallback
       }
-    } else if (_canShowRotation && _rotationImage.existsSync()) {
+    } else if ((_canShowRotation ||
+        (_settingsService.uhdPaperEnabled && _rotationReady && _rotationMode != 'off')) &&
+        _rotationImage.existsSync()) {
+      // Keep a previous local rotation image visible until UHD Paper has
+      // downloaded its first image. A cached UHD Paper image takes priority.
       newWallpaper = FileImage(_rotationImage);
     } else if (_wallpaperFile.existsSync()) {
       newWallpaper = FileImage(_wallpaperFile);

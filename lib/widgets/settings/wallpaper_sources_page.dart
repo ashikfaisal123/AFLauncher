@@ -36,6 +36,14 @@ class WallpaperSourcesPage extends StatelessWidget {
                   _sourceTile(
                     context: context,
                     autofocus: true,
+                    icon: Icons.wallpaper_outlined,
+                    title: 'UHD Paper',
+                    selected: settings.uhdPaperEnabled,
+                    routeName: UhdPaperPanelPage.routeName,
+                    onActivate: () => settings.setUhdPaperEnabled(true),
+                  ),
+                  _sourceTile(
+                    context: context,
                     icon: Icons.slideshow,
                     title: localizations.unsplashSlideshow,
                     selected: settings.unsplashSlideshowEnabled,
@@ -57,14 +65,6 @@ class WallpaperSourcesPage extends StatelessWidget {
                     selected: settings.redditWallpaperEnabled,
                     routeName: RedditWallpaperPanelPage.routeName,
                     onActivate: () => settings.setRedditWallpaperEnabled(true),
-                  ),
-                  _sourceTile(
-                    context: context,
-                    icon: Icons.wallpaper_outlined,
-                    title: 'UHD Paper',
-                    selected: settings.uhdPaperEnabled,
-                    routeName: UhdPaperPanelPage.routeName,
-                    onActivate: () => settings.setUhdPaperEnabled(true),
                   ),
                   _sourceTile(
                     context: context,

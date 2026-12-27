@@ -201,6 +201,19 @@ class SettingsService extends ChangeNotifier {
 
   SettingsService(this._sharedPreferences);
 
+  static const _primaryWallpaperDefaultsKey = 'arc_primary_uhdpaper_defaults_v1';
+
+  /// Select UHD Paper for Home and Screensaver once on a fresh install or
+  /// upgrade. Subsequent launches respect the user's saved source choices.
+  Future<void> applyPrimaryWallpaperDefaults() async {
+    if (_sharedPreferences.getBool(_primaryWallpaperDefaultsKey) == true) {
+      return;
+    }
+    await setUhdPaperEnabled(true);
+    await setArcSaverBackground(uhdPaperSaverBackground);
+    await _sharedPreferences.setBool(_primaryWallpaperDefaultsKey, true);
+  }
+
   int get homeIconOpacity => (_sharedPreferences.getInt('home_icon_opacity') ?? 100).clamp(0, 100);
   int get homeWeatherOpacity => homeWidgetContentOpacity('weather');
   int get homeWeatherBackgroundOpacity => homeWidgetBackgroundOpacity('weather');
@@ -337,12 +350,13 @@ class SettingsService extends ChangeNotifier {
   int get arcSaverDelay => _sharedPreferences.getInt('arc_saver_delay') ?? 0;
   int get arcSaverDim => _sharedPreferences.getInt('arc_saver_dim') ?? 45;
   int get arcSaverSlideSeconds => _sharedPreferences.getInt('arc_saver_slide_seconds') ?? 15;
-  String get arcSaverBackground => _sharedPreferences.getString('arc_saver_background') ?? 'Wallpaper';
+  String get arcSaverBackground =>
+      _sharedPreferences.getString('arc_saver_background') ?? uhdPaperSaverBackground;
   static const videoFolderSaverBackground = 'MotionBGs folder';
   static const pictureFolderSaverBackground = 'Picture folder';
   static const saverBackgrounds = [
-    'Wallpaper', 'Black', 'Photo or GIF', 'Slideshow', 'Video',
-    uhdPaperSaverBackground, videoFolderSaverBackground, pictureFolderSaverBackground,
+    uhdPaperSaverBackground, 'Wallpaper', 'Black', 'Photo or GIF', 'Slideshow',
+    'Video', videoFolderSaverBackground, pictureFolderSaverBackground,
   ];
 
   String get saverPictureFolder => _sharedPreferences.getString('saver_picture_folder') ?? '';
@@ -379,8 +393,13 @@ class SettingsService extends ChangeNotifier {
   bool get homeVideoFolderEnabled =>
       _sharedPreferences.getBool('video_folder_home_enabled') ?? false;
 
-  Future<void> setHomeVideoFolderEnabled(bool value) =>
-      _setDisplayBool('video_folder_home_enabled', value);
+  Future<void> setHomeVideoFolderEnabled(bool value) async {
+    if (value) {
+      await _disableOtherWallpaperSources(keep: 'video');
+      await _sharedPreferences.setBool("time_based_wallpaper_enabled", false);
+    }
+    await _setDisplayBool('video_folder_home_enabled', value);
+  }
   bool get arcSaverClock => _sharedPreferences.getBool('arc_saver_clock') ?? true;
   bool get arcSaverWeather => _sharedPreferences.getBool('arc_saver_weather') ?? false;
   bool get arcSaverHourlyWeather =>
@@ -798,7 +817,7 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get uhdPaperEnabled => _sharedPreferences.getBool('uhdpaper_enabled') ?? false;
+  bool get uhdPaperEnabled => _sharedPreferences.getBool('uhdpaper_enabled') ?? true;
   int get uhdPaperInterval => _sharedPreferences.getInt('uhdpaper_interval') ?? 60;
   String get uhdPaperQuality => _sharedPreferences.getString('uhdpaper_quality') ?? '4k';
   String get uhdPaperLabel => _sharedPreferences.getString('uhdpaper_label') ?? '4K-Wallpaper';

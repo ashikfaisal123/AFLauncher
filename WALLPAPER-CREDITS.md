@@ -1,5 +1,9 @@
 # Arc wallpaper and looping video credits
 
+## Primary online source
+
+[UHD Paper](https://www.uhdpaper.com/) is the default Home wallpaper and Screensaver provider. Arc uses its public Blogger feed and image variants at runtime; Home and Screensaver have independent source settings and caches. Individual artwork retains its creator's rights. No new wallpaper image files are bundled by this source-selection update.
+
 ## Lenovo library
 
 [Download the Lenovo library](https://github.com/ashikfaisal123/arclauncher-2.0/releases/download/lenovo-media-library-v1/arc-lenovo-media-library.zip). Extract it, then use **Choose picture folder** or **Choose video folder** in Arc. Home and Screensaver can use these folders independently.
@@ -7,7 +11,8 @@
 | Files | Source record |
 |---|---|
 | Eight landscape wallpapers | [UHD Paper](https://www.uhdpaper.com/). Original filenames retain the catalog identifiers. |
-| `thumb-1920-1380020.png`, `uwshot-2266-crop.png`, `uwshot-2417-crop.png` | Lenovo library. The original source and creator could not be verified from the saved files. |
+| `thumb-1920-1380020.png` | [Vibrant Autumn Leaf Pile](https://wall.alphacoders.com/big.php?i=1380020) by robokoboto, Wallpaper Abyss (catalog ID 1380020). The source marks the artwork free for private, personal use; redistribution permission has not been verified. |
+| `uwshot-2266-crop.png`, `uwshot-2417-crop.png` | Lenovo library. The original source and creator could not be verified from the saved files. |
 | `1409899-uhd_3840_2160_25fps.mp4`, `2094757-hd_1920_1080_30fps.mp4` | [Pexels video catalog](https://www.pexels.com/videos/). Source IDs are retained in the filenames. |
 | `174773-852018365.mp4`, `197911-906226422.mp4`, `200244-912370046.mp4`, `71122-537102350_medium.mp4` | [Pixabay video catalog](https://pixabay.com/videos/). Source IDs are retained in the filenames. |
 

@@ -6,6 +6,8 @@ An independent Android TV edition by **Ashik Faisal**, based on [Arc Launcher 1.
 
 This edition includes wallpaper rotation and live wallpapers, optional TV widgets and screensavers, original and themed app icons, Arc Icon Match, remote shortcuts, and display tools. Closing running apps requires an approved root grant. Other features follow the permissions and capabilities of the device.
 
+[UHD Paper](https://www.uhdpaper.com/) is the primary online image source for Home wallpaper and Screensaver. Both sources can be changed independently in Arc settings. The initial selection is applied once; subsequent choices are retained. Previously selected picture/video folders remain available.
+
 - [Credits and upstream projects](CREDITS.md)
 - [Bundled wallpaper photo credits](WALLPAPER-CREDITS.md)
 - [Build and signing information](DEVELOPMENT.md)

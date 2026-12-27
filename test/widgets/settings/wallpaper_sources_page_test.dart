@@ -3,6 +3,7 @@ import 'package:arclauncher/providers/settings_service.dart';
 import 'package:arclauncher/widgets/settings/openverse_slideshow_panel_page.dart';
 import 'package:arclauncher/widgets/settings/reddit_wallpaper_panel_page.dart';
 import 'package:arclauncher/widgets/settings/unsplash_slideshow_panel_page.dart';
+import 'package:arclauncher/widgets/settings/uhd_paper_panel_page.dart';
 import 'package:arclauncher/widgets/settings/wallpaper_providers_page.dart';
 import 'package:arclauncher/widgets/settings/wallpaper_sources_page.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routes: {
+            UhdPaperPanelPage.routeName: (_) => const Scaffold(key: Key('uhdpaper_panel')),
             UnsplashSlideshowPanelPage.routeName: (_) => const Scaffold(key: Key("unsplash_panel")),
             OpenverseSlideshowPanelPage.routeName: (_) => const Scaffold(key: Key("openverse_panel")),
             RedditWallpaperPanelPage.routeName: (_) => const Scaffold(key: Key("reddit_panel")),
@@ -44,13 +46,26 @@ void main() {
     await pumpPage(tester);
 
     expect(find.text("Dynamic sources"), findsOneWidget);
+    expect(find.text("UHD Paper"), findsOneWidget);
     expect(find.text("Unsplash slideshow"), findsOneWidget);
     expect(find.text("Openverse slideshow"), findsOneWidget);
     expect(find.text("Reddit wallpaper"), findsOneWidget);
     expect(find.text("Wallpaper plugins"), findsOneWidget);
 
     expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
-    expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(3));
+    expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(4));
+  });
+
+  testWidgets('UHD Paper appears first and can be selected again', (tester) async {
+    await pumpPage(tester);
+    expect(settingsService.uhdPaperEnabled, isTrue);
+    expect(tester.getTopLeft(find.text('UHD Paper')).dy,
+        lessThan(tester.getTopLeft(find.text('Unsplash slideshow')).dy));
+    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
+    await tester.tap(find.text('UHD Paper'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('uhdpaper_panel')), findsOneWidget);
+    expect(settingsService.uhdPaperEnabled, isTrue);
   });
 
   testWidgets("selecting a source disables the others and opens its panel", (tester) async {
@@ -61,6 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settingsService.openverseSlideshowEnabled, isTrue);
+    expect(settingsService.uhdPaperEnabled, isFalse);
     expect(settingsService.redditWallpaperEnabled, isFalse);
     expect(settingsService.unsplashSlideshowEnabled, isFalse);
     expect(settingsService.wallpaperProviderUuid, isNull);

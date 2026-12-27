@@ -350,6 +350,73 @@ void main() async {
     });
   });
 
+  group("UHD Paper primary wallpaper defaults", () {
+    test("fresh install selects separate Home and Screensaver sources", () async {
+      expect(settingsService.uhdPaperEnabled, isTrue);
+      expect(settingsService.arcSaverBackground, SettingsService.uhdPaperSaverBackground);
+      await settingsService.applyPrimaryWallpaperDefaults();
+
+      expect(sharedPreferences.getBool('uhdpaper_enabled'), isTrue);
+      expect(sharedPreferences.getString('arc_saver_background'), SettingsService.uhdPaperSaverBackground);
+      expect(settingsService.uhdPaperOptions().interval, 60);
+      expect(settingsService.uhdPaperOptions(screensaver: true).interval, 5);
+      expect(settingsService.uhdPaperOptions().quality, '4k');
+      expect(settingsService.uhdPaperOptions(screensaver: true).quality, '4k');
+    });
+
+    test("upgrade selects UHD Paper and retains custom folder and filter preferences", () async {
+      await sharedPreferences.setBool('uhdpaper_enabled', false);
+      await sharedPreferences.setBool('video_folder_home_enabled', true);
+      await sharedPreferences.setBool('time_based_wallpaper_enabled', true);
+      await sharedPreferences.setBool('unsplash_slideshow_enabled', true);
+      await sharedPreferences.setBool('reddit_wallpaper_enabled', true);
+      await sharedPreferences.setBool('openverse_slideshow_enabled', true);
+      await sharedPreferences.setString('wallpaper_provider_uuid', 'old-provider');
+      await sharedPreferences.setString('arc_saver_background', 'Picture folder');
+      await sharedPreferences.setString('arc_picture_folder', 'content://home');
+      await sharedPreferences.setString('saver_picture_folder', 'content://saver');
+      await settingsService.setVideoFolderOptions(false, folder: 'content://videos');
+      await settingsService.setUhdPaperOptions(interval: 30, topics: 'forest');
+      await settingsService.setUhdPaperOptions(screensaver: true, interval: 10);
+
+      await settingsService.applyPrimaryWallpaperDefaults();
+      expect(settingsService.uhdPaperEnabled, isTrue);
+      expect(settingsService.arcSaverBackground, SettingsService.uhdPaperSaverBackground);
+      expect(settingsService.homeVideoFolderEnabled, isFalse);
+      expect(settingsService.timeBasedWallpaperEnabled, isFalse);
+      expect(sharedPreferences.getBool('unsplash_slideshow_enabled'), isFalse);
+      expect(settingsService.redditWallpaperEnabled, isFalse);
+      expect(settingsService.openverseSlideshowEnabled, isFalse);
+      expect(settingsService.wallpaperProviderUuid, isNull);
+      expect(sharedPreferences.getString('arc_picture_folder'), 'content://home');
+      expect(settingsService.saverPictureFolder, 'content://saver');
+      expect(settingsService.videoFolderOptions(false).folder, 'content://videos');
+      expect(settingsService.uhdPaperOptions().interval, 30);
+      expect(settingsService.uhdPaperOptions().topics, 'forest');
+      expect(settingsService.uhdPaperOptions(screensaver: true).interval, 10);
+    });
+
+    test("later source changes survive another startup", () async {
+      await settingsService.applyPrimaryWallpaperDefaults();
+      await settingsService.setHomeVideoFolderEnabled(true);
+      await settingsService.setArcSaverBackground('Black');
+      expect(settingsService.uhdPaperEnabled, isFalse);
+      expect(settingsService.homeVideoFolderEnabled, isTrue);
+
+      await sharedPreferences.reload();
+      final restored = SettingsService(sharedPreferences);
+      addTearDown(restored.dispose);
+      await restored.applyPrimaryWallpaperDefaults();
+      expect(restored.uhdPaperEnabled, isFalse);
+      expect(restored.homeVideoFolderEnabled, isTrue);
+      expect(restored.arcSaverBackground, 'Black');
+
+      await restored.setUhdPaperEnabled(true);
+      expect(restored.homeVideoFolderEnabled, isFalse);
+      expect(restored.arcSaverBackground, 'Black');
+    });
+  });
+
   group("wallpaper source selector", () {
     test("enabling a source disables the others", () async {
       await settingsService.setRedditWallpaperEnabled(true);
