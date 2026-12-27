@@ -339,10 +339,21 @@ class SettingsService extends ChangeNotifier {
   int get arcSaverSlideSeconds => _sharedPreferences.getInt('arc_saver_slide_seconds') ?? 15;
   String get arcSaverBackground => _sharedPreferences.getString('arc_saver_background') ?? 'Wallpaper';
   static const videoFolderSaverBackground = 'MotionBGs folder';
+  static const pictureFolderSaverBackground = 'Picture folder';
   static const saverBackgrounds = [
     'Wallpaper', 'Black', 'Photo or GIF', 'Slideshow', 'Video',
-    uhdPaperSaverBackground, videoFolderSaverBackground,
+    uhdPaperSaverBackground, videoFolderSaverBackground, pictureFolderSaverBackground,
   ];
+
+  String get saverPictureFolder => _sharedPreferences.getString('saver_picture_folder') ?? '';
+  bool get saverPictureShuffle => _sharedPreferences.getBool('saver_picture_shuffle') ?? false;
+
+  Future<void> setSaverPictureFolder(String folder) async {
+    await _sharedPreferences.setString('saver_picture_folder', folder);
+    await setArcSaverBackground(pictureFolderSaverBackground);
+  }
+
+  Future<void> setSaverPictureShuffle(bool value) => _setDisplayBool('saver_picture_shuffle', value);
 
   ({String folder, String category, int seconds, bool shuffle}) videoFolderOptions(bool saver) {
     final prefix = saver ? 'video_folder_saver' : 'video_folder_home';

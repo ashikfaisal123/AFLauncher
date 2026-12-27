@@ -136,7 +136,7 @@ class _LocalWallpaperRotationControlsState
         FocusableSettingsTile(
           leading: const Icon(Icons.skip_next_outlined),
           title: const Text('Next wallpaper'),
-          subtitle: Text(_message ?? 'Pictures / Arc-TV-Dark'),
+          subtitle: Text(_message ?? (wallpaper.hasPictureFolder ? 'Selected picture folder' : 'Pictures / Arc-TV-Dark')),
           onPressed: !ready ? null : () => _apply(wallpaper, next: true),
         ),
       ],

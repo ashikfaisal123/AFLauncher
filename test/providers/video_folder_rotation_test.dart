@@ -10,8 +10,10 @@ void main() {
   testWidgets('Home and screensaver shuffle on staggered ten-second timers', (tester) async {
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method != 'listFolderVideos') throw MissingPluginException(call.method);
-      final folder = call.arguments as String;
+      expectSync(call.method, 'listFolderMedia');
+      final arguments = call.arguments as Map;
+      expectSync(arguments['pictures'], false);
+      final folder = arguments['folder'];
       return [
         for (final category in ['Nature', 'Space'])
           for (final name in ['a', 'b', 'c'])
@@ -63,5 +65,30 @@ void main() {
 
     homeRotation.configure(null);
     saverRotation.configure(null);
+  });
+
+  testWidgets('Picture folders use images and rotate in order', (tester) async {
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expectSync(call.method, 'listFolderMedia');
+      expectSync(call.arguments, {'folder': 'photos', 'pictures': true});
+      return [
+        {'category': 'Nature', 'name': 'b.png', 'uri': 'photos/b.png'},
+        {'category': '', 'name': 'a.png', 'uri': 'photos/a.png'},
+      ];
+    });
+    final rotation = VideoFolderRotation(pictures: true);
+    addTearDown(() {
+      rotation.dispose();
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    rotation.configure((folder: 'photos', category: '', seconds: 10, shuffle: false));
+    await tester.pump();
+    expect(rotation.current, 'photos/a.png');
+    await tester.pump(const Duration(seconds: 10));
+    expect(rotation.current, 'photos/b.png');
+    await tester.pump(const Duration(seconds: 10));
+    expect(rotation.current, 'photos/a.png');
+    rotation.configure(null);
   });
 }

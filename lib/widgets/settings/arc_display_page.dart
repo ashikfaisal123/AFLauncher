@@ -14,6 +14,7 @@ import '../home_widgets.dart';
 
 import 'accent_color_page.dart';
 import 'focusable_settings_tile.dart';
+import 'media_folder_picker.dart';
 import 'uhd_paper_panel_page.dart';
 import 'settings_theme.dart';
 import 'widget_dimension_dialog.dart';
@@ -165,8 +166,6 @@ class ArcDisplayPage extends StatelessWidget {
             SettingsService.saverBackgrounds,
             settings.setArcSaverBackground,
           ),
-          if (settings.arcSaverBackground == SettingsService.videoFolderSaverBackground)
-            ..._videoFolderTiles(context, settings, saver: true),
           if (settings.arcSaverBackground == SettingsService.uhdPaperSaverBackground)
             FocusableSettingsTile(
               title: const Text('UHD Paper settings'),
@@ -178,9 +177,19 @@ class ArcDisplayPage extends StatelessWidget {
             onPressed: () => ArcScreensaver.selectMedia(context, video: false),
           ),
           FocusableSettingsTile(
+            title: const Text('Choose picture folder'),
+            subtitle: const Text('Play all pictures as a slideshow'),
+            onPressed: () => selectMediaFolder(
+              context, pictures: true, onSelected: settings.setSaverPictureFolder,
+            ),
+          ),
+          if (settings.saverPictureFolder.isNotEmpty)
+            _toggle('Shuffle pictures', settings.saverPictureShuffle, settings.setSaverPictureShuffle),
+          FocusableSettingsTile(
             title: const Text('Choose looping video'),
             onPressed: () => ArcScreensaver.selectMedia(context, video: true),
           ),
+          ..._videoFolderTiles(context, settings, saver: true),
           FocusableSettingsTile(
             title: const Text('Manage slideshow photos'),
             onPressed: () => manageScreensaverPhotos(context),
@@ -617,14 +626,14 @@ class ArcDisplayPage extends StatelessWidget {
     final options = settings.videoFolderOptions(saver);
     return [
       FocusableSettingsTile(
-        title: const Text('Choose MotionBGs video folder'),
-        subtitle: const Text('Put videos in subfolders to create categories'),
+        title: const Text('Choose video folder'),
+        subtitle: const Text('Use all videos in the folder, including MotionBGs downloads'),
         showChevron: true,
         onPressed: () => _chooseVideoFolder(context, settings, saver),
       ),
       if (options.folder.isNotEmpty) ...[
         if (!saver)
-          _toggle('Use MotionBGs folder on Home', settings.homeVideoFolderEnabled,
+          _toggle('Use video folder on Home', settings.homeVideoFolderEnabled,
               settings.setHomeVideoFolderEnabled),
         FocusableSettingsTile(
           title: const Text('Video category'),
@@ -658,39 +667,18 @@ class ArcDisplayPage extends StatelessWidget {
 
   Future<void> _chooseVideoFolder(
     BuildContext context, SettingsService settings, bool saver
-  ) async {
-    try {
-      final channel = FLauncherChannel();
-      final folder = await channel.pickVideoFolder();
-      if (folder == null || !context.mounted) return;
-      final videos = await channel.listFolderVideos(folder);
-      if (!context.mounted) return;
-      if (videos.isEmpty) {
-        _videoFolderMessage(context, 'No videos found in that folder.');
-        return;
-      }
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Wallpaper folder'),
-          content: Text('${videos.length} ${videos.length == 1 ? 'video' : 'videos'} found'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(
-              autofocus: true,
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Select this folder'),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !context.mounted) return;
+  ) => selectMediaFolder(
+    context,
+    pictures: false,
+    onSelected: (folder) async {
       await settings.setVideoFolderOptions(saver, folder: folder, category: '');
-      if (!saver) await settings.setHomeVideoFolderEnabled(true);
-    } on PlatformException catch (error) {
-      if (context.mounted) _videoFolderMessage(context, error.message ?? 'Could not open the video folder.');
-    }
-  }
+      if (saver) {
+        await settings.setArcSaverBackground(SettingsService.videoFolderSaverBackground);
+      } else {
+        await settings.setHomeVideoFolderEnabled(true);
+      }
+    },
+  );
 
   Future<void> _chooseVideoCategory(
     BuildContext context, SettingsService settings, bool saver

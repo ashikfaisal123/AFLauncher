@@ -61,32 +61,38 @@ class ArcScreensaver extends StatefulWidget {
     required bool video,
   }) async {
     final settings = context.read<SettingsService>();
-    final media = await TvMediaPicker.show(
-      context,
-      mode: video ? TvMediaPickerMode.video : TvMediaPickerMode.image,
-    );
-    if (media == null) return;
     final file = await _mediaFile(video);
     final pending = File('${file.path}.pending');
+    File? staged;
     try {
-      if (media.path case final path? when await File(path).exists()) {
-        await File(path).copy(pending.path);
-      } else if (!video) {
-        final bytes = await FLauncherChannel().loadContentUriImage(media.uri);
-        if (bytes.isEmpty) throw const FileSystemException('Empty image');
-        await pending.writeAsBytes(bytes, flush: true);
+      if (!context.mounted) return;
+      if (video) {
+        final channel = FLauncherChannel();
+        final uri = await channel.pickWallpaperFile('video/*');
+        if (uri == null) return;
+        staged = File(await channel.stageWallpaperVideo(uri));
+        await staged.copy(pending.path);
       } else {
-        throw const FileSystemException('Cannot read video');
+        final media = await TvMediaPicker.show(context, mode: TvMediaPickerMode.image);
+        if (media == null) return;
+        if (media.path case final path? when await File(path).exists()) {
+          await File(path).copy(pending.path);
+        } else {
+          final bytes = await FLauncherChannel().loadContentUriImage(media.uri);
+          if (bytes.isEmpty) throw const FileSystemException('Empty image');
+          await pending.writeAsBytes(bytes, flush: true);
+        }
       }
       await pending.rename(file.path);
       await settings.setArcSaverBackground(video ? 'Video' : 'Photo or GIF');
-    } on FileSystemException {
+    } on Exception {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Could not read the screensaver file.')),
         );
       }
     } finally {
+      if (staged != null && await staged.exists()) await staged.delete();
       if (await pending.exists()) await pending.delete();
     }
   }
@@ -323,6 +329,16 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
       );
       return _VideoFolderBackground(options: options);
     }
+    if (mode == SettingsService.pictureFolderSaverBackground) {
+      final settings = context.watch<SettingsService>();
+      return _VideoFolderBackground(
+        key: const ValueKey('pictures'),
+        pictures: true,
+        onPhoto: samplePalette ? _sampleWallpaper : null,
+        options: (folder: settings.saverPictureFolder, category: '',
+            seconds: settings.arcSaverSlideSeconds, shuffle: settings.saverPictureShuffle),
+      );
+    }
     if (mode == SettingsService.uhdPaperSaverBackground) {
       final interval = context.select<SettingsService, int>(
         (settings) => settings.uhdPaperOptions(screensaver: true).interval,
@@ -436,6 +452,9 @@ class _ArcScreensaverSessionState extends State<_ArcScreensaverSession> {
           if (options.folder.isEmpty) return false;
           final videos = await FLauncherChannel().listFolderVideos(options.folder);
           return videos.any((video) => options.category.isEmpty || video['category'] == options.category);
+        case SettingsService.pictureFolderSaverBackground:
+          return settings.saverPictureFolder.isNotEmpty &&
+              (await FLauncherChannel().listFolderMedia(settings.saverPictureFolder, pictures: true)).isNotEmpty;
         default:
           return true;
       }
@@ -463,16 +482,18 @@ class _ArcScreensaverSessionState extends State<_ArcScreensaverSession> {
 }
 
 class _VideoFolderBackground extends StatefulWidget {
-  const _VideoFolderBackground({required this.options});
+  const _VideoFolderBackground({super.key, required this.options, this.pictures = false, this.onPhoto});
 
   final VideoFolderOptions options;
+  final bool pictures;
+  final ValueChanged<ImageProvider>? onPhoto;
 
   @override
   State<_VideoFolderBackground> createState() => _VideoFolderBackgroundState();
 }
 
 class _VideoFolderBackgroundState extends State<_VideoFolderBackground> {
-  final _rotation = VideoFolderRotation();
+  late final _rotation = VideoFolderRotation(pictures: widget.pictures);
 
   @override
   void initState() {
@@ -497,9 +518,44 @@ class _VideoFolderBackgroundState extends State<_VideoFolderBackground> {
     listenable: _rotation,
     builder: (context, child) {
       final uri = _rotation.current;
-      return uri == null
-          ? const SizedBox.expand()
-          : WallpaperVideoBackground(key: ValueKey(uri), uri: uri);
+      if (uri == null) return const SizedBox.expand();
+      if (widget.pictures) return _FolderPicture(key: ValueKey(uri), uri: uri, onPhoto: widget.onPhoto);
+      return WallpaperVideoBackground(key: ValueKey(uri), uri: uri);
+    },
+  );
+}
+
+class _FolderPicture extends StatefulWidget {
+  const _FolderPicture({super.key, required this.uri, this.onPhoto});
+
+  final String uri;
+  final ValueChanged<ImageProvider>? onPhoto;
+
+  @override
+  State<_FolderPicture> createState() => _FolderPictureState();
+}
+
+class _FolderPictureState extends State<_FolderPicture> {
+  late final _image = _load();
+
+  Future<ImageProvider?> _load() async {
+    final bytes = await FLauncherChannel().loadContentUriImage(widget.uri);
+    if (bytes.isEmpty) return null;
+    final image = MemoryImage(bytes);
+    if (mounted) widget.onPhoto?.call(image);
+    return image;
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<ImageProvider?>(
+    future: _image,
+    builder: (context, snapshot) {
+      final image = snapshot.data;
+      if (image == null) return const SizedBox.expand();
+      return SizedBox.expand(child: Image(
+        image: image, fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox.expand(),
+      ));
     },
   );
 }

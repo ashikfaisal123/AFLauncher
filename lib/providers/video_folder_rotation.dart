@@ -7,6 +7,9 @@ import '../flauncher_channel.dart';
 typedef VideoFolderOptions = ({String folder, String category, int seconds, bool shuffle});
 
 class VideoFolderRotation extends ChangeNotifier {
+  VideoFolderRotation({this.pictures = false});
+
+  final bool pictures;
   VideoFolderOptions? _options;
   Timer? _timer;
   String? _current;
@@ -38,7 +41,7 @@ class VideoFolderRotation extends ChangeNotifier {
     if (options == null || options.folder.isEmpty || _busy) return;
     _busy = true;
     try {
-      final entries = await FLauncherChannel().listFolderVideos(options.folder);
+      final entries = await FLauncherChannel().listFolderMedia(options.folder, pictures: pictures);
       if (_options != options) return;
       final available = <String>[
         for (final entry in entries)
@@ -62,7 +65,7 @@ class VideoFolderRotation extends ChangeNotifier {
         notifyListeners();
       }
     } catch (error) {
-      debugPrint('Video folder unavailable: $error');
+      debugPrint('Media folder unavailable: $error');
     } finally {
       _busy = false;
       if (_options != options && _options != null && _current == null) unawaited(next());

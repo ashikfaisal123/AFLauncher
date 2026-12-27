@@ -34,6 +34,7 @@ import 'package:provider/provider.dart';
 import 'package:arclauncher/l10n/app_localizations.dart';
 
 import 'package:arclauncher/widgets/rounded_switch_list_tile.dart';
+import 'media_folder_picker.dart';
 
 class WallpaperPanelPage extends StatelessWidget {
   static const String routeName = "wallpaper_panel";
@@ -56,6 +57,15 @@ class WallpaperPanelPage extends StatelessWidget {
                 title: Text(localizations.picture),
                 onPressed: () => _pickWallpaper(
                   context, (service, media) => service.importLiveWallpaper(media.uri, video: false), false,
+                ),
+              ),
+              FocusableSettingsTile(
+                leading: const Icon(Icons.folder_open),
+                title: const Text('Choose picture folder'),
+                subtitle: const Text('Use the folder for wallpaper rotation'),
+                onPressed: () => selectMediaFolder(
+                  context, pictures: true,
+                  onSelected: context.read<WallpaperService>().usePictureFolder,
                 ),
               ),
               FocusableSettingsTile(

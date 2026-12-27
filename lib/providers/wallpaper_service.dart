@@ -80,15 +80,18 @@ class WallpaperService extends ChangeNotifier {
   String _rotationMode = 'shuffle';
   int _rotationSeconds = 3600;
   String? _rotationUri;
+  String _pictureFolder = '';
   final _shuffleQueue = <String>[];
   List<String> _shuffleLibrary = [];
   int _rotationGeneration = 0;
   String get localRotationMode => _rotationMode;
   int get localRotationSeconds => _rotationSeconds;
   bool get localRotationReady => _rotationReady;
+  bool get hasPictureFolder => _pictureFolder.isNotEmpty;
   bool get _canShowRotation =>
       _rotationReady &&
       _rotationMode != 'off' &&
+      !_settingsService.homeVideoFolderEnabled &&
       !_settingsService.timeBasedWallpaperEnabled &&
       !_settingsService.redditWallpaperEnabled &&
       !_settingsService.unsplashSlideshowEnabled &&
@@ -120,6 +123,7 @@ class WallpaperService extends ChangeNotifier {
         _rotationPreferences.getInt('arc_local_rotation_seconds') ??
         legacySeconds;
     _rotationUri = _rotationPreferences.getString('arc_local_rotation_uri');
+    _pictureFolder = _rotationPreferences.getString('arc_picture_folder') ?? '';
     _rotationReady = true;
     _configureLocalTimer();
   }
@@ -156,6 +160,28 @@ class WallpaperService extends ChangeNotifier {
   }
 
   Future<bool> nextLocalWallpaper() => _advanceLocalRotation(manual: true);
+
+  Future<void> usePictureFolder(String folder) async {
+    ++_rotationGeneration;
+    _pictureFolder = folder;
+    _rotationUri = null;
+    _shuffleQueue.clear();
+    await _rotationPreferences.setString('arc_picture_folder', folder);
+    await _rotationPreferences.remove('arc_local_rotation_uri');
+    await _settingsService.setHomeVideoFolderEnabled(false);
+    await _settingsService.setTimeBasedWallpaperEnabled(false);
+    await _settingsService.setWallpaperProviderUuid(null);
+    await _settingsService.setRedditWallpaperEnabled(false);
+    await _settingsService.setUnsplashSlideshowEnabled(false);
+    await _settingsService.setOpenverseSlideshowEnabled(false);
+    await _settingsService.setUhdPaperEnabled(false);
+    final hadRotationImage = await _rotationImage.exists();
+    await setLocalRotation(
+      mode: _rotationMode == 'off' ? 'ordered' : _rotationMode,
+      seconds: _rotationSeconds,
+    );
+    if (hadRotationImage) await _advanceLocalRotation();
+  }
 
   bool _advancingFromHome = false;
   bool? _manualDayPeriod;
@@ -228,8 +254,12 @@ class WallpaperService extends ChangeNotifier {
     final generation = _rotationGeneration;
     File? pending;
     try {
-      final files =
-          await _rotationChannel.invokeListMethod<String>(
+      final files = _pictureFolder.isNotEmpty
+          ? ([
+              for (final item in await _channel.listFolderMedia(_pictureFolder, pictures: true))
+                if (item['uri'] case final String uri) uri,
+            ]..sort())
+          : await _rotationChannel.invokeListMethod<String>(
             'arcRotationImages',
           ) ??
           [];
@@ -252,7 +282,9 @@ class WallpaperService extends ChangeNotifier {
         }
         chosen = _shuffleQueue.removeLast();
       }
-      final bytes = await _rotationChannel.invokeMethod<Uint8List>(
+      final bytes = _pictureFolder.isNotEmpty
+          ? await _channel.loadContentUriImage(chosen)
+          : await _rotationChannel.invokeMethod<Uint8List>(
         'arcReadRotationImage',
         chosen,
       );

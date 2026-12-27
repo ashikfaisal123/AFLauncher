@@ -433,7 +433,7 @@ public class MainActivity extends FlutterActivity {
                     if (folderVideoPlayer != null) folderVideoPlayer.close();
                     result.success(null);
                 }
-                case "pickVideoFolder" -> {
+                case "pickMediaFolder" -> {
                     if (pendingFileExplorerResult != null) {
                         result.error("picker_busy", "Files is already open", null);
                         break;
@@ -448,17 +448,19 @@ public class MainActivity extends FlutterActivity {
                         result.error("no_file_picker", "Android Files is unavailable", null);
                     }
                 }
-                case "listFolderVideos" -> {
-                    String folder = call.arguments();
+                case "listFolderMedia" -> {
+                    String folder = call.argument("folder");
+                    boolean pictures = Boolean.TRUE.equals(call.argument("pictures"));
                     imageExecutor.execute(() -> {
                         try {
-                            var videos = new ArrayList<Map<String, String>>();
+                            var media = new ArrayList<Map<String, String>>();
                             Uri tree = Uri.parse(folder);
-                            listFolderVideos(tree, DocumentsContract.getTreeDocumentId(tree), "", videos);
-                            mainHandler.post(() -> result.success(videos));
+                            listFolderMedia(tree, DocumentsContract.getTreeDocumentId(tree), "", pictures,
+                                    media, new java.util.HashSet<>());
+                            mainHandler.post(() -> result.success(media));
                         } catch (RuntimeException failure) {
                             mainHandler.post(() -> result.error("folder_unavailable",
-                                    "Choose the video folder again", null));
+                                    "Choose the media folder again", null));
                         }
                     });
                 }
@@ -980,8 +982,10 @@ public class MainActivity extends FlutterActivity {
         });
     }
 
-    private void listFolderVideos(Uri tree, String directory, String category,
-                                  List<Map<String, String>> videos) {
+    private void listFolderMedia(Uri tree, String directory, String category,
+                                 boolean pictures, List<Map<String, String>> media,
+                                 java.util.Set<String> visited) {
+        if (!visited.add(directory)) return;
         var children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, directory);
         try (Cursor cursor = getContentResolver().query(children, new String[]{
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
@@ -993,10 +997,11 @@ public class MainActivity extends FlutterActivity {
                 String id = cursor.getString(0);
                 String name = cursor.getString(1);
                 String mime = cursor.getString(2);
+                if (id == null || name == null) continue;
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
-                    if (category.isEmpty()) listFolderVideos(tree, id, name, videos);
-                } else if (mime != null && mime.startsWith("video/")) {
-                    videos.add(Map.of("name", name, "category", category, "uri",
+                    listFolderMedia(tree, id, category.isEmpty() ? name : category, pictures, media, visited);
+                } else if (mime != null && mime.startsWith(pictures ? "image/" : "video/")) {
+                    media.add(Map.of("name", name, "category", category, "uri",
                             DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()));
                 }
             }

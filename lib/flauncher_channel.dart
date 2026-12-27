@@ -129,15 +129,19 @@ class FLauncherChannel {
   Future<String?> pickWallpaperFile(String mimeType) =>
       _methodChannel.invokeMethod<String>('pickWallpaperFile', mimeType);
 
-  Future<String?> pickVideoFolder() => _methodChannel.invokeMethod<String>('pickVideoFolder');
+  Future<String?> pickMediaFolder() => _methodChannel.invokeMethod<String>('pickMediaFolder');
 
   Future<Map<String, int>?> playFolderWallpaper(String uri) =>
       _methodChannel.invokeMapMethod<String, int>('playFolderWallpaper', uri);
 
   Future<void> stopFolderWallpaper() => _methodChannel.invokeMethod<void>('stopFolderWallpaper');
 
-  Future<List<Map<String, String>>> listFolderVideos(String folder) async {
-    final entries = await _methodChannel.invokeListMethod<Map>('listFolderVideos', folder);
+  Future<List<Map<String, String>>> listFolderVideos(String folder) => listFolderMedia(folder);
+
+  Future<List<Map<String, String>>> listFolderMedia(String folder, {bool pictures = false}) async {
+    final entries = await _methodChannel.invokeListMethod<Map>(
+      'listFolderMedia', {'folder': folder, 'pictures': pictures},
+    );
     return [for (final entry in entries ?? const <Map>[]) Map<String, String>.from(entry)];
   }
 
