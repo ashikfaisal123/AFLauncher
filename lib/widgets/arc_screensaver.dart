@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -23,10 +24,12 @@ class ArcScreensaver extends StatefulWidget {
     super.key,
     this.widgetPreview,
     this.onBack,
+    this.onMouseBack,
   });
 
   final SaverWidgetPreview? widgetPreview;
   final VoidCallback? onBack;
+  final VoidCallback? onMouseBack;
   static bool _showing = false;
 
   static Future<void> show(BuildContext context) {
@@ -178,7 +181,13 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
     }
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Focus(
+      body: Listener(
+        onPointerDown: (event) {
+          if (event.kind == PointerDeviceKind.mouse && event.buttons & kBackMouseButton != 0) {
+            widget.onMouseBack?.call();
+          }
+        },
+        child: Focus(
         autofocus: preview == null,
         onKeyEvent: (_, event) {
           if (preview != null) return KeyEventResult.ignored;
@@ -212,6 +221,7 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
                   _widget(context, settings, kind),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -415,9 +425,18 @@ class _ArcScreensaverSession extends StatefulWidget {
 class _ArcScreensaverSessionState extends State<_ArcScreensaverSession> {
   static const _doubleBackInterval = Duration(milliseconds: 360);
   final _screensaver = GlobalKey<_ArcScreensaverState>();
+  final _backClock = Stopwatch()..start();
   Timer? _exit;
+  Duration? _lastBack;
+  bool _lastWasMouse = false;
 
-  void _onBack() {
+  void _onBack({bool mouse = false}) {
+    final last = _lastBack;
+    final now = _backClock.elapsed;
+    // Android may deliver both a pointer button and a navigation event.
+    if (last != null && mouse != _lastWasMouse && now - last < const Duration(milliseconds: 60)) return;
+    _lastBack = now;
+    _lastWasMouse = mouse;
     if (_exit?.isActive == true) {
       _exit!.cancel();
       _exit = null;
@@ -441,7 +460,11 @@ class _ArcScreensaverSessionState extends State<_ArcScreensaverSession> {
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) _onBack();
     },
-    child: ArcScreensaver(key: _screensaver, onBack: _onBack),
+    child: ArcScreensaver(
+      key: _screensaver,
+      onBack: _onBack,
+      onMouseBack: () => _onBack(mouse: true),
+    ),
   );
 }
 
@@ -457,20 +480,33 @@ class _VideoFolderBackground extends StatefulWidget {
 }
 
 class _VideoFolderBackgroundState extends State<_VideoFolderBackground> {
+  static const _playsPerVideo = 20;
   late final _rotation = VideoFolderRotation(pictures: widget.pictures);
+  int _videoRun = 0;
 
   Future<void> next() => _rotation.next();
+
+  VideoFolderOptions get _options {
+    if (widget.pictures) return widget.options;
+    final (folder: folder, category: category, shuffle: shuffle, seconds: _) = widget.options;
+    return (folder: folder, category: category, shuffle: shuffle, seconds: 0);
+  }
+
+  Future<void> _videoEnded(String uri) async {
+    await next();
+    if (mounted && _rotation.current == uri) setState(() => _videoRun++);
+  }
 
   @override
   void initState() {
     super.initState();
-    _rotation.configure(widget.options);
+    _rotation.configure(_options);
   }
 
   @override
   void didUpdateWidget(_VideoFolderBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _rotation.configure(widget.options);
+    _rotation.configure(_options);
   }
 
   @override
@@ -486,7 +522,12 @@ class _VideoFolderBackgroundState extends State<_VideoFolderBackground> {
       final uri = _rotation.current;
       if (uri == null) return const SizedBox.expand();
       if (widget.pictures) return _FolderPicture(key: ValueKey(uri), uri: uri, onPhoto: widget.onPhoto);
-      return WallpaperVideoBackground(key: ValueKey(uri), uri: uri);
+      return WallpaperVideoBackground(
+        key: ValueKey((uri, _videoRun)),
+        uri: uri,
+        plays: _playsPerVideo,
+        onEnded: () => unawaited(_videoEnded(uri)),
+      );
     },
   );
 }

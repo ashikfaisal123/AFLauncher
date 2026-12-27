@@ -427,7 +427,15 @@ public class MainActivity extends FlutterActivity {
                 case "playFolderWallpaper" -> {
                     if (folderVideoPlayer == null)
                         folderVideoPlayer = new FolderVideoPlayer(this, flutterEngine.getRenderer());
-                    folderVideoPlayer.play(call.arguments(), result);
+                    Integer plays = call.argument("plays");
+                    folderVideoPlayer.play(call.argument("uri"), plays == null ? 0 : plays, result);
+                }
+                case "waitForFolderWallpaperEnd" -> {
+                    if (folderVideoPlayer == null) result.success(false);
+                    else {
+                        Number texture = call.arguments();
+                        folderVideoPlayer.waitForEnd(texture.longValue(), result);
+                    }
                 }
                 case "stopFolderWallpaper" -> {
                     if (folderVideoPlayer != null) folderVideoPlayer.close();

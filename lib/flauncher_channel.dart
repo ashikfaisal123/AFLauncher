@@ -131,8 +131,11 @@ class FLauncherChannel {
 
   Future<String?> pickMediaFolder() => _methodChannel.invokeMethod<String>('pickMediaFolder');
 
-  Future<Map<String, int>?> playFolderWallpaper(String uri) =>
-      _methodChannel.invokeMapMethod<String, int>('playFolderWallpaper', uri);
+  Future<Map<String, int>?> playFolderWallpaper(String uri, {int plays = 0}) =>
+      _methodChannel.invokeMapMethod<String, int>('playFolderWallpaper', {'uri': uri, 'plays': plays});
+
+  Future<bool> waitForFolderWallpaperEnd(int texture) async =>
+      await _methodChannel.invokeMethod<bool>('waitForFolderWallpaperEnd', texture) ?? false;
 
   Future<void> stopFolderWallpaper() => _methodChannel.invokeMethod<void>('stopFolderWallpaper');
 

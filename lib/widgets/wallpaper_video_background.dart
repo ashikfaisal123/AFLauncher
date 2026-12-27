@@ -20,6 +20,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../flauncher_channel.dart';
@@ -29,6 +30,8 @@ class WallpaperVideoBackground extends StatefulWidget {
     super.key,
     this.file,
     this.uri,
+    this.plays = 0,
+    this.onEnded,
   }) : assert(file != null || uri != null);
 
   /// Local video file (Arc's own video wallpaper).
@@ -37,6 +40,8 @@ class WallpaperVideoBackground extends StatefulWidget {
   /// Remote or content uri to stream (provider plugin wallpapers). Never
   /// downloaded: the player streams it.
   final String? uri;
+  final int plays;
+  final VoidCallback? onEnded;
 
   @override
   State<WallpaperVideoBackground> createState() =>
@@ -111,9 +116,15 @@ class _WallpaperVideoBackgroundState extends State<WallpaperVideoBackground>
       _decoderOwner = this;
       _usingFolderPlayer = true;
       try {
-        final texture = await FLauncherChannel().playFolderWallpaper(uri)
+        final channel = FLauncherChannel();
+        final texture = await channel.playFolderWallpaper(uri, plays: widget.plays)
             .timeout(const Duration(seconds: 8));
-        if (mounted && _visible && _foreground) setState(() => _folderTexture = texture);
+        if (mounted && _visible && _foreground) {
+          setState(() => _folderTexture = texture);
+          if (texture != null && widget.plays > 0) {
+            unawaited(_waitForEnd(channel, texture['texture']!, _request));
+          }
+        }
       } catch (error) {
         debugPrint('Folder wallpaper playback failed: $error');
         await _releaseDecoder();
@@ -140,6 +151,17 @@ class _WallpaperVideoBackgroundState extends State<WallpaperVideoBackground>
     } catch (error) {
       debugPrint('Video wallpaper initialization failed: $error');
       await _releaseDecoder();
+    }
+  }
+
+  Future<void> _waitForEnd(FLauncherChannel channel, int texture, int request) async {
+    try {
+      final ended = await channel.waitForFolderWallpaperEnd(texture);
+      if (ended && mounted && request == _request && _visible && _foreground) {
+        widget.onEnded?.call();
+      }
+    } on PlatformException catch (error) {
+      debugPrint('Folder wallpaper completion failed: ${error.code}');
     }
   }
 

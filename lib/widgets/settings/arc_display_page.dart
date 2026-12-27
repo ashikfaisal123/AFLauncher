@@ -643,7 +643,12 @@ class ArcDisplayPage extends StatelessWidget {
         ),
         _toggle('Shuffle videos', options.shuffle,
             (value) => settings.setVideoFolderOptions(saver, shuffle: value)),
-        _choice(
+        if (saver)
+          const FocusableSettingsTile(
+            title: Text('Video rotation'),
+            subtitle: Text('Each video plays 20 times. Double-press Back to skip.'),
+          )
+        else _choice(
           'Video rotation interval',
           options.seconds,
           [0, 10, 30, 60, 300, 900, 1800, 3600, 7200, 21600, 86400],

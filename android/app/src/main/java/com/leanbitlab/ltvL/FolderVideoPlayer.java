@@ -26,13 +26,15 @@ final class FolderVideoPlayer {
     private ExoPlayer player;
     private TextureRegistry.SurfaceProducer surface;
     private MethodChannel.Result pending;
+    private MethodChannel.Result completion;
+    private boolean ended;
 
     FolderVideoPlayer(Context context, TextureRegistry textures) {
         this.context = context;
         this.textures = textures;
     }
 
-    void play(String source, MethodChannel.Result result) {
+    void play(String source, int plays, MethodChannel.Result result) {
         close();
         Uri uri = Uri.parse(source);
         if (!"content".equals(uri.getScheme())) {
@@ -64,10 +66,25 @@ final class FolderVideoPlayer {
             });
             player.setVideoSurface(surface.getSurface());
             player.setVolume(0);
-            player.setRepeatMode(Player.REPEAT_MODE_ONE);
+            player.setRepeatMode(plays == 1 ? Player.REPEAT_MODE_OFF : Player.REPEAT_MODE_ONE);
             player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                     .buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).build());
             player.addListener(new Player.Listener() {
+                private int completedPlays;
+
+                @Override public void onMediaItemTransition(MediaItem item, int reason) {
+                    if (plays > 1 && reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
+                            && ++completedPlays == plays - 1) {
+                        player.setRepeatMode(Player.REPEAT_MODE_OFF);
+                    }
+                }
+
+                @Override public void onPlaybackStateChanged(int state) {
+                    if (plays <= 0 || state != Player.STATE_ENDED) return;
+                    ended = true;
+                    finishCompletion(true);
+                }
+
                 @Override public void onVideoSizeChanged(VideoSize size) {
                     if (pending == null || size.width <= 0 || size.height <= 0) return;
                     var ready = pending;
@@ -88,6 +105,23 @@ final class FolderVideoPlayer {
         }
     }
 
+    void waitForEnd(long textureId, MethodChannel.Result result) {
+        if (surface == null || surface.id() != textureId || completion != null) {
+            result.success(false);
+        } else if (ended) {
+            result.success(true);
+        } else {
+            completion = result;
+        }
+    }
+
+    private void finishCompletion(boolean finished) {
+        if (completion == null) return;
+        var result = completion;
+        completion = null;
+        result.success(finished);
+    }
+
     private void fail(String message) {
         if (pending != null) pending.error("folder_video_playback", message, null);
         pending = null;
@@ -95,6 +129,8 @@ final class FolderVideoPlayer {
     }
 
     void close() {
+        finishCompletion(false);
+        ended = false;
         if (pending != null) pending.error("folder_video_cancelled", "Video closed", null);
         pending = null;
         if (player != null) player.release();
