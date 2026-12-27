@@ -22,12 +22,10 @@ class ArcScreensaver extends StatefulWidget {
   const ArcScreensaver({
     super.key,
     this.widgetPreview,
-    this.previewBackground,
     this.onBack,
   });
 
   final SaverWidgetPreview? widgetPreview;
-  final String? previewBackground;
   final VoidCallback? onBack;
   static bool _showing = false;
 
@@ -102,12 +100,28 @@ class ArcScreensaver extends StatefulWidget {
 }
 
 class _ArcScreensaverState extends State<ArcScreensaver> {
+  final _videoFolder = GlobalKey<_VideoFolderBackgroundState>();
+  final _pictureFolder = GlobalKey<_VideoFolderBackgroundState>();
+  final _slideshow = GlobalKey<_SaverSlideshowState>();
   late final _photoFile = ArcScreensaver._mediaFile(false);
   late final _videoFile = ArcScreensaver._mediaFile(true);
   String? _backgroundMode;
   ImageProvider? _sampledImage;
   Color? _wallpaperAccent;
   int _paletteRequest = 0;
+
+  void nextItem() {
+    switch (context.read<SettingsService>().arcSaverBackground) {
+      case SettingsService.videoFolderSaverBackground:
+        unawaited(_videoFolder.currentState?.next());
+      case SettingsService.pictureFolderSaverBackground:
+        unawaited(_pictureFolder.currentState?.next());
+      case 'Slideshow':
+        _slideshow.currentState?.next();
+      case SettingsService.uhdPaperSaverBackground:
+        unawaited(context.read<UhdPaperScreensaver>().next());
+    }
+  }
 
   T _value<T extends Object>(SaverWidgetKind kind, SaverWidgetField field, T saved) {
     final preview = widget.widgetPreview;
@@ -147,7 +161,7 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
     final settings = context.watch<SettingsService>();
     final preview = widget.widgetPreview;
     final onBack = widget.onBack;
-    final mode = widget.previewBackground ?? settings.arcSaverBackground;
+    final mode = settings.arcSaverBackground;
     if (_backgroundMode != mode) {
       _backgroundMode = mode;
       _sampledImage = null;
@@ -327,12 +341,12 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
       final options = context.select<SettingsService, VideoFolderOptions>(
         (settings) => settings.videoFolderOptions(true),
       );
-      return _VideoFolderBackground(options: options);
+      return _VideoFolderBackground(key: _videoFolder, options: options);
     }
     if (mode == SettingsService.pictureFolderSaverBackground) {
       final settings = context.watch<SettingsService>();
       return _VideoFolderBackground(
-        key: const ValueKey('pictures'),
+        key: _pictureFolder,
         pictures: true,
         onPhoto: samplePalette ? _sampleWallpaper : null,
         options: (folder: settings.saverPictureFolder, category: '',
@@ -348,7 +362,7 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
     if (mode == 'Slideshow') {
       final seconds = context.watch<SettingsService>().arcSaverSlideSeconds;
       return _SaverSlideshow(
-        key: ValueKey(seconds),
+        key: _slideshow,
         seconds: seconds,
         onPhoto: samplePalette ? _sampleWallpaper : null,
       );
@@ -400,69 +414,19 @@ class _ArcScreensaverSession extends StatefulWidget {
 
 class _ArcScreensaverSessionState extends State<_ArcScreensaverSession> {
   static const _doubleBackInterval = Duration(milliseconds: 360);
+  final _screensaver = GlobalKey<_ArcScreensaverState>();
   Timer? _exit;
-  String? _previewBackground;
-  bool _cycling = false;
 
   void _onBack() {
     if (_exit?.isActive == true) {
       _exit!.cancel();
       _exit = null;
-      if (!_cycling) unawaited(_nextBackground());
+      _screensaver.currentState?.nextItem();
       return;
     }
     _exit = Timer(_doubleBackInterval, () {
       if (mounted && ModalRoute.isCurrentOf(context) == true) Navigator.of(context).pop();
     });
-  }
-
-  Future<void> _nextBackground() async {
-    _cycling = true;
-    final settings = context.read<SettingsService>();
-    final choices = SettingsService.saverBackgrounds;
-    final index = choices.indexOf(_previewBackground ?? settings.arcSaverBackground);
-    try {
-      for (var step = 1; step < choices.length; step++) {
-        final mode = choices[(index + step) % choices.length];
-        if (await _available(settings, mode)) {
-          if (mounted && ModalRoute.isCurrentOf(context) == true) {
-            setState(() => _previewBackground = mode);
-          }
-          return;
-        }
-      }
-    } finally {
-      _cycling = false;
-    }
-  }
-
-  Future<bool> _available(SettingsService settings, String mode) async {
-    try {
-      switch (mode) {
-        case 'Photo or GIF':
-        case 'Video':
-          return (await ArcScreensaver._mediaFile(mode == 'Video')).exists();
-        case 'Slideshow':
-          for (final path in await screensaverPhotoPaths()) {
-            if (await File(path).exists()) return true;
-          }
-          return false;
-        case SettingsService.videoFolderSaverBackground:
-          final options = settings.videoFolderOptions(true);
-          if (options.folder.isEmpty) return false;
-          final videos = await FLauncherChannel().listFolderVideos(options.folder);
-          return videos.any((video) => options.category.isEmpty || video['category'] == options.category);
-        case SettingsService.pictureFolderSaverBackground:
-          return settings.saverPictureFolder.isNotEmpty &&
-              (await FLauncherChannel().listFolderMedia(settings.saverPictureFolder, pictures: true)).isNotEmpty;
-        default:
-          return true;
-      }
-    } on PlatformException {
-      return false;
-    } on FileSystemException {
-      return false;
-    }
   }
 
   @override
@@ -477,7 +441,7 @@ class _ArcScreensaverSessionState extends State<_ArcScreensaverSession> {
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) _onBack();
     },
-    child: ArcScreensaver(previewBackground: _previewBackground, onBack: _onBack),
+    child: ArcScreensaver(key: _screensaver, onBack: _onBack),
   );
 }
 
@@ -494,6 +458,8 @@ class _VideoFolderBackground extends StatefulWidget {
 
 class _VideoFolderBackgroundState extends State<_VideoFolderBackground> {
   late final _rotation = VideoFolderRotation(pictures: widget.pictures);
+
+  Future<void> next() => _rotation.next();
 
   @override
   void initState() {
@@ -637,10 +603,21 @@ class _SaverSlideshowState extends State<_SaverSlideshow> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(Duration(seconds: widget.seconds), (_) {
-      setState(() => _frame++);
-    });
+    _startTimer();
   }
+
+  @override
+  void didUpdateWidget(_SaverSlideshow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.seconds != widget.seconds) _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(Duration(seconds: widget.seconds), (_) => next());
+  }
+
+  void next() => setState(() => _frame++);
 
   @override
   void dispose() {
