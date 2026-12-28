@@ -10,6 +10,8 @@ Build the signed GitHub APK with `--dart-define=ENABLE_SELF_UPDATER=true`. Give 
 
 **About → Check for updates** downloads a matching newer Stable release. Android validates and installs the package after system approval.
 
+Keep advancing the Android version code and use the `vX.Y.Z` Git tag for updater compatibility. The release publisher stamps the displayed build identifier and APK filename with the APK's UTC build time. Release notes record the version code, source commit, and SHA-256.
+
 ## Feedback form
 
 Both About feedback entries display the bundled Anonymeter QR code. If the form address changes, regenerate the PNG with the new HTTPS URL and update the address shown below the code.
