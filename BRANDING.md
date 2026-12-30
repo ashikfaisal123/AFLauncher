@@ -25,3 +25,7 @@
 ## Before publishing
 
 Build and smoke-test `github` release for x86_64, confirm the icon and TV banner in Android TV Home, verify About, updater, support/feedback URLs, and in-place update against a signed pre-rebrand APK. Keep exact source commit, UTC build timestamp, version code, signer certificate fingerprint, and SHA-256 in release notes. Do not claim a signed release has been built until verified.
+
+## Historic GitHub releases
+
+A one-time GitHub Actions workflow changes historical release titles and display descriptions from Arc Launcher to AFLauncher. It deliberately preserves release tags and the filenames of already-published signed APKs, because changing their download URLs could break bookmarks and existing update installations. New APKs use the `aflauncher-v...` filename via `tools/publish-aflauncher-updater-release.ps1`.
