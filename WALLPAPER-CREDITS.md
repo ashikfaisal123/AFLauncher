@@ -6,7 +6,7 @@
 
 ## Lenovo library
 
-[Download the Lenovo library](https://github.com/ashikfaisal123/arclauncher-2.0/releases/download/lenovo-media-library-v1/arc-lenovo-media-library.zip). Extract it, then use **Choose picture folder** or **Choose video folder** in Arc. Home and Screensaver can use these folders independently.
+[Download the Lenovo library](https://github.com/ashikfaisal123/AFLauncher/releases/download/lenovo-media-library-v1/arc-lenovo-media-library.zip). Extract it, then use **Choose picture folder** or **Choose video folder** in AFLauncher. Home and Screensaver can use these folders independently.
 
 | Files | Source record |
 |---|---|

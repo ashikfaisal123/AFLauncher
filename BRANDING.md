@@ -9,8 +9,8 @@
 
 - Preserve the shipped application ID `local.minipc.arc`. Changing it would install a different app rather than upgrading the existing one.
 - Preserve the existing signing certificate and increase Android version code for the next release.
-- Preserve legacy Java/Dart class names, stored preferences, widget IDs, method channels, and service authorities unless a deliberate migration is implemented.
-- Keep the existing GitHub release endpoint `ashikfaisal123/arclauncher-2.0` until the actual repository has been renamed and redirects have been verified; an asset/name-only rebrand does not require changing it.
+- Preserve established Java/Dart class names, stored preferences, widget IDs, method channels, and service authorities unless a deliberate migration is implemented.
+- The GitHub repository has been renamed to `ashikfaisal123/AFLauncher`. Both updater and release publisher target the new canonical URL. Legacy GitHub redirects can still serve older links, but new builds use the renamed endpoint.
 - Keep upstream Arc Launcher, LTvLauncher, and FLauncher credits and GPL notices intact.
 - The historic screenshots and old binary icon assets remain for archival purposes; the manifest now points at AFLauncher vector drawables and the About page uses the AFLauncher logo painter.
 

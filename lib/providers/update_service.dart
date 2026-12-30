@@ -30,8 +30,8 @@ class DownloadedApk {
   const DownloadedApk({required this.path, required this.version});
 }
 
-/// ABI-split APKs are named like `arclauncher-1.0.5-arm64-v8a.apk`.
-/// Universal builds omit the ABI suffix (`arclauncher-1.0.5.apk`).
+/// ABI-split APKs are named like `aflauncher-1.0.5-arm64-v8a.apk`.
+/// Universal builds omit the ABI suffix (`aflauncher-1.0.5.apk`).
 bool isAbiSplitApk(String name) {
   return RegExp(
     r"-(arm64-v8a|armeabi-v7a|armeabi|x86_64|x86)\.apk$",
@@ -142,8 +142,7 @@ String? cleanReleaseNotes(String? notes) {
 
 class UpdateService {
   static const String _owner = "ashikfaisal123";
-  // Legacy repository endpoint retained until GitHub repository rename is verified.
-  static const String _repo = "arclauncher-2.0";
+  static const String _repo = "AFLauncher";
   static const _downloadTimeout = Duration(seconds: 30);
   static const _apkSizeLimit = 150 * 1024 * 1024;
   final FLauncherChannel _fLauncherChannel;

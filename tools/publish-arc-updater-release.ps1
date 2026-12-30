@@ -28,7 +28,7 @@ function ReadSigner([string]$file){
 if((ReadSigner $Apk) -ne (ReadSigner $TrustedApk)){throw 'The update signer differs from the trusted Arc APK'}
 $env:GIT_TERMINAL_PROMPT='0'
 $env:GCM_INTERACTIVE='Never'
-$repo='ashikfaisal123/arclauncher-2.0'
+$repo='ashikfaisal123/AFLauncher'
 $credential=@('protocol=https','host=github.com',"path=$repo.git",'','') -join "`n"
 $entry=($credential | git credential fill) | Where-Object {$_ -like 'password=*'} | Select-Object -First 1
 if(!$entry){throw 'GitHub publishing credentials are unavailable'}

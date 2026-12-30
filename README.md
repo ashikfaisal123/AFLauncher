@@ -20,9 +20,9 @@ The stable Android application ID remains `local.minipc.arc` to preserve in-plac
 
 ## Screenshots
 
-Screenshots below were captured on a Lenovo mini PC running the pre-rebrand Arc Launcher TV build at 1080p. Updated AFLauncher screenshots will be added after device validation.
+Screenshots below were captured on a Lenovo mini PC running the earlier launcher build at 1080p. Updated AFLauncher screenshots will be added after device validation.
 
-[![Nine Arc Launcher TV views showing settings, icon controls, wallpaper settings, widgets, app folders, Home, and the screensaver](docs/images/lenovo-gallery/feature-overview.jpg)](docs/images/lenovo-gallery/feature-overview.jpg)
+[![Nine AFLauncher interface views showing settings, icon controls, wallpaper settings, widgets, app folders, Home, and the screensaver](docs/images/lenovo-gallery/feature-overview.jpg)](docs/images/lenovo-gallery/feature-overview.jpg)
 
 ### Wallpaper-first Home
 
