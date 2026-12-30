@@ -362,6 +362,16 @@ public class MainActivity extends FlutterActivity {
                 case "arcWidgetMediaState" -> result.success(widgetStream != null && widgetStream.selected()
                         ? widgetStream.state() : new HashMap<String, Object>());
                 case "arcWidgetPickPhotos" -> pickWidgetPhotos(result);
+                case "arcOpenSupportPaymentPage" -> {
+                    String address = call.arguments();
+                    Uri uri = address == null ? null : Uri.parse(address);
+                    // Only open HTTPS Stripe-hosted checkout links; never handle payment data here.
+                    result.success(uri != null
+                            && "https".equals(uri.getScheme())
+                            && "buy.stripe.com".equals(uri.getHost())
+                            && tryStartActivity(new Intent(Intent.ACTION_VIEW, uri)
+                                    .addCategory(Intent.CATEGORY_BROWSABLE)));
+                }
                 case "openSettings" -> result.success(openSettings());
                 case "openHomeAppSettings" ->
                         result.success(launchActivityFromAction(Settings.ACTION_HOME_SETTINGS));

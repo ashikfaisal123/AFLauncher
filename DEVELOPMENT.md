@@ -15,3 +15,7 @@ Keep advancing the Android version code and use the `vX.Y.Z` Git tag for updater
 ## Feedback form
 
 Both About feedback entries display the bundled Anonymeter QR code. If the form address changes, regenerate the PNG with the new HTTPS URL and update the address shown below the code.
+
+## Optional project support
+
+About → Support Arc Launcher opens the optional one-time Stripe payment link. The bundled official QR code is `assets/arc-donation-qr.png`; if the checkout URL changes, update `ArcSupportDialog.paymentUrl`, the image and the README link together. The Android method channel opens only HTTPS links on `buy.stripe.com` in an external browser. The app does not collect payment information or require donations to use its features.

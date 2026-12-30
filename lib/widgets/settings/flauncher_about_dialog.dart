@@ -22,6 +22,7 @@ import 'package:arclauncher/l10n/app_localizations.dart';
 
 import '../weather_source.dart';
 import 'arc_feedback_dialog.dart';
+import 'arc_support_dialog.dart';
 
 class LTvLauncherAboutDialog extends StatelessWidget {
   final PackageInfo packageInfo;
@@ -67,7 +68,19 @@ class LTvLauncherAboutDialog extends StatelessWidget {
               child: Text(kind.label),
             ),
           ),
-        SizedBox(height: 24),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.tonalIcon(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => const ArcSupportDialog(),
+            ),
+            icon: const Icon(Icons.favorite_border),
+            label: const Text('Support Arc Launcher'),
+          ),
+        ),
+        const SizedBox(height: 24),
         Text(localizations.textAboutDialog("https://github.com/meddouribadis/arclauncher")),
         const Text(
           'Upstream: Arc Launcher, LTvLauncher and FLauncher.\n'

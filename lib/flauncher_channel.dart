@@ -28,6 +28,11 @@ class FLauncherChannel {
 
   static const _watchNextMaxItems = 50;
 
+  /// Open the optional support checkout in the device's external browser.
+  static Future<bool> openSupportPaymentPage(String url) async =>
+      await _methodChannel.invokeMethod<bool>('arcOpenSupportPaymentPage', url) ??
+      false;
+
   static VoidCallback? _homePressedHandler;
   static VoidCallback? _clockChangedHandler;
   static VoidCallback? _backLongPressedHandler;

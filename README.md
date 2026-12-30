@@ -14,3 +14,13 @@ This edition includes wallpaper rotation and live wallpapers, optional TV widget
 - [GPL license](LICENSE)
 
 The application package is `local.minipc.arc`. This edition uses its own signer and package, so it can coexist with the upstream Google Play app.
+
+## Support Arc Launcher 2.0
+
+If you enjoy using Arc Launcher, you can make an optional one-time contribution to support continued development.
+
+[**Support Arc Launcher through Stripe**](https://buy.stripe.com/5kQ14o7zN4rdaUw9HoeQM00) — choose your own amount and pay with Google Pay, Apple Pay or card where available. No new account required.
+
+On your TV, go to **Settings → About → Support Arc Launcher**, then scan the QR code with your phone.
+
+[<img src="assets/arc-donation-qr.png" width="190" alt="Scan to support Arc Launcher 2.0 using Stripe">](https://buy.stripe.com/5kQ14o7zN4rdaUw9HoeQM00)
