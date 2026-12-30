@@ -156,14 +156,14 @@ public final class IconMatchActivity extends Activity {
         }
         String[] fields = message.split("\\|", 3);
         if (fields.length != 3 || !fields[2].startsWith(PNG_URL_PREFIX)) {
-            reply("error", "Arc could not read this banner.");
+            reply("error", "AFLauncher could not read this banner.");
             return;
         }
         byte[] png;
         try {
             png = Base64.decode(fields[2].substring(PNG_URL_PREFIX.length()), Base64.DEFAULT);
         } catch (IllegalArgumentException error) {
-            reply("error", "Arc could not read this banner.");
+            reply("error", "AFLauncher could not read this banner.");
             return;
         }
 
@@ -196,7 +196,7 @@ public final class IconMatchActivity extends Activity {
                     reply("error", "No file saver is available.");
                 }
             }
-            default -> reply("error", "Arc did not recognize this action.");
+            default -> reply("error", "AFLauncher did not recognize this action.");
         }
     }
 
@@ -266,7 +266,7 @@ public final class IconMatchActivity extends Activity {
             return true;
         } catch (IOException error) {
             if (banner != null) banner.delete();
-            reply("error", "Arc could not save the banner.");
+            reply("error", "AFLauncher could not save the banner.");
             return false;
         }
     }
@@ -294,7 +294,7 @@ public final class IconMatchActivity extends Activity {
                     output.write(pendingDownload);
                     reply("save", "PNG saved.");
                 } catch (IOException error) {
-                    reply("error", "Arc could not save the PNG.");
+                    reply("error", "AFLauncher could not save the PNG.");
                 }
             }
             pendingDownload = null;

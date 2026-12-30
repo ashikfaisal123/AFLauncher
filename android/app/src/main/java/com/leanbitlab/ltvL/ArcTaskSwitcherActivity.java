@@ -129,7 +129,7 @@ public final class ArcTaskSwitcherActivity extends Activity {
             } catch (Exception failure) {
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
-                    status.setText("Could not force close apps. Check Arc's root access.");
+                    status.setText("Could not force close apps. Check AFLauncher's root access.");
                     closeAll.setEnabled(true);
                     closeAll.requestFocus();
                 });

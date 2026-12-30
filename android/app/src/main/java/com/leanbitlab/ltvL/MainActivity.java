@@ -325,7 +325,7 @@ public class MainActivity extends FlutterActivity {
                         mainHandler.post(() -> result.success(closed));
                     } catch (Exception unavailable) {
                         mainHandler.post(() -> result.error("cleanup_unavailable",
-                                "Android did not allow Arc to close other apps.", null));
+                                "Android did not allow AFLauncher to close other apps.", null));
                     }
                 });
                 case "arcAddInstalledWidget" -> installedWidgets.add(call.arguments(),result);
@@ -405,7 +405,7 @@ public class MainActivity extends FlutterActivity {
                     try {
                         result.success(installApk(call.arguments()));
                     } catch (IOException | PackageManager.NameNotFoundException | SecurityException failure) {
-                        result.error("INVALID_UPDATE", "The APK is not a signed Arc Launcher upgrade.", null);
+                        result.error("INVALID_UPDATE", "The APK is not a signed AFLauncher upgrade.", null);
                     }
                 }
                 case "getPrimaryAbi" -> result.success(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : null);
@@ -887,7 +887,7 @@ public class MainActivity extends FlutterActivity {
     @SuppressWarnings("deprecation")
     private boolean installApk(String apkPath) throws IOException, PackageManager.NameNotFoundException {
         File apkFile = new File(apkPath).getCanonicalFile();
-        File expected = new File(getFilesDir(), "updates/arc-update.apk").getCanonicalFile();
+        File expected = new File(getFilesDir(), "updates/aflauncher-update.apk").getCanonicalFile();
         if (!apkFile.equals(expected) || !apkFile.isFile()) throw new SecurityException();
 
         PackageManager manager = getPackageManager();
