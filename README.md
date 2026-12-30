@@ -46,13 +46,3 @@ Go to **Settings → Home icons → Icon pack** and press OK to cycle through th
 ![Arc screensaver showing ocean waves with an understated clock and weather overlay](docs/images/lenovo-gallery/screensaver.jpg)
 
 Give the screensaver its own wallpaper source and rotation interval, and arrange the clock and weather separately from Home.
-
-## Support Arc Launcher 2.0
-
-If you enjoy using Arc Launcher, you can make an optional one-time contribution to support continued development.
-
-[**Support Arc Launcher through Stripe**](https://buy.stripe.com/5kQ14o7zN4rdaUw9HoeQM00) — choose your own amount and pay with Google Pay, Apple Pay or card where available. No new account required.
-
-On your TV, go to **Settings → About → Support Arc Launcher**, then scan the QR code with your phone.
-
-[<img src="assets/arc-donation-qr.png" width="190" alt="Scan to support Arc Launcher 2.0 using Stripe">](https://buy.stripe.com/5kQ14o7zN4rdaUw9HoeQM00)
