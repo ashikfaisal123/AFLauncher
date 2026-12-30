@@ -116,15 +116,26 @@ class SettingsHairline extends StatelessWidget {
 /// Separator between logical groups of rows inside a settings page.
 class SettingsSectionDivider extends StatelessWidget {
   final EdgeInsetsGeometry margin;
+  final String? label;
 
   const SettingsSectionDivider({
     super.key,
     this.margin = const EdgeInsets.fromLTRB(14, 10, 14, 10),
+    this.label,
   });
 
   @override
-  Widget build(BuildContext context) =>
-      Padding(padding: margin, child: const SettingsHairline());
+  Widget build(BuildContext context) => Padding(
+    padding: margin,
+    child: label == null ? const SettingsHairline() : Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SettingsHairline(),
+        const SizedBox(height: 8),
+        Text(label!, style: Theme.of(context).textTheme.titleSmall),
+      ],
+    ),
+  );
 }
 
 /// A focusable glass surface with interactive focus feedback.

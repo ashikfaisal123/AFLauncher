@@ -80,7 +80,8 @@ class _WallpaperVideoBackgroundState extends State<WallpaperVideoBackground>
   @override
   void didUpdateWidget(WallpaperVideoBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.file?.path != widget.file?.path || oldWidget.uri != widget.uri) {
+    if (oldWidget.file?.path != widget.file?.path || oldWidget.uri != widget.uri ||
+        oldWidget.plays != widget.plays) {
       _updatePlayback();
     }
   }

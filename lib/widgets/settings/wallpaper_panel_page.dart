@@ -51,6 +51,7 @@ class WallpaperPanelPage extends StatelessWidget {
         Expanded(
           child: ListView(
             children: [
+              const SettingsSectionDivider(label: 'Wallpaper sources'),
               FocusableSettingsTile(
                 autofocus: true,
                 leading: const Icon(Icons.image_outlined),
@@ -86,35 +87,8 @@ class WallpaperPanelPage extends StatelessWidget {
                 title: Text(localizations.wallpaperDynamicSources),
                 onPressed: () => Navigator.of(context).pushNamed(WallpaperSourcesPage.routeName),
               ),
-              const SettingsSectionDivider(),
+              const SettingsSectionDivider(label: 'Picture rotation'),
               const LocalWallpaperRotationControls(),
-              Consumer<SettingsService>(
-                builder: (_, settings, __) => Column(
-                  children: [
-                    _weatherAppearance(
-                      context,
-                      'Weather text and icon opacity',
-                      HomeWidgetAppearance.content,
-                      settings.homeWeatherOpacity,
-                      settings.setHomeWeatherOpacity,
-                    ),
-                    _weatherAppearance(
-                      context,
-                      'Weather background opacity',
-                      HomeWidgetAppearance.background,
-                      settings.homeWeatherBackgroundOpacity,
-                      settings.setHomeWeatherBackgroundOpacity,
-                    ),
-                    _weatherAppearance(
-                      context,
-                      'Weather wallpaper color blend',
-                      HomeWidgetAppearance.blend,
-                      settings.weatherWallpaperBlend(screensaver: false),
-                      (value) => settings.setWeatherWallpaperBlend(value, screensaver: false),
-                    ),
-                  ],
-                ),
-              ),
               Consumer<SettingsService>(
                 builder: (_, settings, __) => RoundedSwitchListTile(
                   title: const Text('Double-click to change wallpaper'),
@@ -133,6 +107,7 @@ class WallpaperPanelPage extends StatelessWidget {
                   );
                 },
               ),
+              const SettingsSectionDivider(label: 'Day and night'),
               Consumer<SettingsService>(
                 builder: (_, settings, __) {
                   return RoundedSwitchListTile(
@@ -192,6 +167,21 @@ class WallpaperPanelPage extends StatelessWidget {
                     return const SizedBox.shrink();
                   }
                 },
+              ),
+              const SettingsSectionDivider(label: 'Weather appearance'),
+              Consumer<SettingsService>(
+                builder: (_, settings, __) => Column(
+                  children: [
+                    _weatherAppearance(context, 'Weather text and icon opacity',
+                      HomeWidgetAppearance.content, settings.homeWeatherOpacity, settings.setHomeWeatherOpacity),
+                    _weatherAppearance(context, 'Weather background opacity',
+                      HomeWidgetAppearance.background, settings.homeWeatherBackgroundOpacity,
+                      settings.setHomeWeatherBackgroundOpacity),
+                    _weatherAppearance(context, 'Weather wallpaper color blend',
+                      HomeWidgetAppearance.blend, settings.weatherWallpaperBlend(screensaver: false),
+                      (value) => settings.setWeatherWallpaperBlend(value, screensaver: false)),
+                  ],
+                ),
               ),
             ],
           ),

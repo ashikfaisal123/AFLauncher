@@ -369,6 +369,23 @@ class SettingsService extends ChangeNotifier {
 
   Future<void> setSaverPictureShuffle(bool value) => _setDisplayBool('saver_picture_shuffle', value);
 
+  static const videoPlayCounts = [1, 5, 10, 20, 30, 50, 100];
+
+  int videoFolderPlayCount(bool saver) {
+    final value = _sharedPreferences.getInt(
+      saver ? 'video_folder_saver_plays' : 'video_folder_home_plays',
+    );
+    return videoPlayCounts.contains(value) ? value! : saver ? 20 : 0;
+  }
+
+  Future<void> setVideoFolderPlayCount(bool saver, int value) async {
+    if (!videoPlayCounts.contains(value) && (saver || value != 0)) return;
+    await _sharedPreferences.setInt(
+      saver ? 'video_folder_saver_plays' : 'video_folder_home_plays', value,
+    );
+    notifyListeners();
+  }
+
   ({String folder, String category, int seconds, bool shuffle}) videoFolderOptions(bool saver) {
     final prefix = saver ? 'video_folder_saver' : 'video_folder_home';
     return (

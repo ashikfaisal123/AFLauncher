@@ -351,7 +351,8 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
       final options = context.select<SettingsService, VideoFolderOptions>(
         (settings) => settings.videoFolderOptions(true),
       );
-      return _VideoFolderBackground(key: _videoFolder, options: options);
+      final plays = context.select<SettingsService, int>((settings) => settings.videoFolderPlayCount(true));
+      return _VideoFolderBackground(key: _videoFolder, options: options, plays: plays);
     }
     if (mode == SettingsService.pictureFolderSaverBackground) {
       final settings = context.watch<SettingsService>();
@@ -469,10 +470,11 @@ class _ArcScreensaverSessionState extends State<_ArcScreensaverSession> {
 }
 
 class _VideoFolderBackground extends StatefulWidget {
-  const _VideoFolderBackground({super.key, required this.options, this.pictures = false, this.onPhoto});
+  const _VideoFolderBackground({super.key, required this.options, this.pictures = false, this.onPhoto, this.plays = 0});
 
   final VideoFolderOptions options;
   final bool pictures;
+  final int plays;
   final ValueChanged<ImageProvider>? onPhoto;
 
   @override
@@ -480,7 +482,6 @@ class _VideoFolderBackground extends StatefulWidget {
 }
 
 class _VideoFolderBackgroundState extends State<_VideoFolderBackground> {
-  static const _playsPerVideo = 20;
   late final _rotation = VideoFolderRotation(pictures: widget.pictures);
   int _videoRun = 0;
 
@@ -525,7 +526,7 @@ class _VideoFolderBackgroundState extends State<_VideoFolderBackground> {
       return WallpaperVideoBackground(
         key: ValueKey((uri, _videoRun)),
         uri: uri,
-        plays: _playsPerVideo,
+        plays: widget.plays,
         onEnded: () => unawaited(_videoEnded(uri)),
       );
     },

@@ -345,14 +345,36 @@ class WallpaperService extends ChangeNotifier {
   String? _lastPluginUuid;
   String? _pluginWallpaperVideoUri;
   final _videoFolder = VideoFolderRotation();
+  int _configuredHomeVideoPlays = 0;
 
   String? get videoBackgroundUri => _homeAlternate == null
       ? _videoFolder.current ?? pluginWallpaperVideoUri
       : null;
 
-  void _configureVideoFolder() => _videoFolder.configure(
-    _settingsService.homeVideoFolderEnabled ? _settingsService.videoFolderOptions(false) : null,
-  );
+  int get homeVideoPlayCount => _settingsService.homeVideoFolderEnabled && _videoFolder.current != null
+      ? _settingsService.videoFolderPlayCount(false) : 0;
+
+  Future<void> homeVideoEnded(String uri) async {
+    if (homeVideoPlayCount == 0 || videoBackgroundUri != uri) return;
+    await _videoFolder.next();
+    if (homeVideoPlayCount > 0 && videoBackgroundUri == uri) _updateWallpaper(force: true);
+  }
+
+  void _configureVideoFolder() {
+    if (!_settingsService.homeVideoFolderEnabled) {
+      _videoFolder.configure(null);
+      return;
+    }
+    final options = _settingsService.videoFolderOptions(false);
+    final plays = _settingsService.videoFolderPlayCount(false);
+    final countChanged = _configuredHomeVideoPlays != plays;
+    _configuredHomeVideoPlays = plays;
+    _videoFolder.configure((
+      folder: options.folder, category: options.category, shuffle: options.shuffle,
+      seconds: plays == 0 ? options.seconds : 0,
+    ));
+    if (countChanged && _videoFolder.current != null) _updateWallpaper(force: true);
+  }
 
   void _onVideoFolderChanged() => _updateWallpaper(force: true);
 

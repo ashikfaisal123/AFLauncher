@@ -1017,6 +1017,8 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
         child: WallpaperVideoBackground(
           key: ValueKey("background_video_${wallpaperService.wallpaperRevision}"),
           uri: pluginVideoUri,
+          plays: wallpaperService.homeVideoPlayCount,
+          onEnded: () => unawaited(wallpaperService.homeVideoEnded(pluginVideoUri)),
         ),
       );
     }

@@ -113,6 +113,7 @@ class ArcDisplayPage extends StatelessWidget {
       wallpaperRoute => (
         'Live wallpaper',
         <Widget>[
+          const SettingsSectionDivider(label: 'Single file'),
           FocusableSettingsTile(
             autofocus: true,
             title: const Text('Choose GIF or animated WebP'),
@@ -128,6 +129,7 @@ class ArcDisplayPage extends StatelessWidget {
               title: const Text('Return to regular wallpaper'),
               onPressed: () => context.read<WallpaperService>().stopHomeLiveWallpaper(),
             ),
+          const SettingsSectionDivider(label: 'Video folder'),
           ..._videoFolderTiles(context, settings, saver: false),
         ],
       ),
@@ -148,6 +150,7 @@ class ArcDisplayPage extends StatelessWidget {
       _ => (
         'Screensaver',
         <Widget>[
+          const SettingsSectionDivider(label: 'Preview and start'),
           FocusableSettingsTile(
             autofocus: true,
             title: const Text('Preview screensaver'),
@@ -160,6 +163,7 @@ class ArcDisplayPage extends StatelessWidget {
             settings.setArcSaverDelay,
             label: (value) => value == 0 ? 'Off' : '$value min on Arc Home',
           ),
+          const SettingsSectionDivider(label: 'Background source'),
           _choice(
             'Background',
             settings.arcSaverBackground,
@@ -172,6 +176,7 @@ class ArcDisplayPage extends StatelessWidget {
               showChevron: true,
               onPressed: () => Navigator.of(context).pushNamed(UhdPaperPanelPage.saverRouteName),
             ),
+          const SettingsSectionDivider(label: 'Pictures and slideshow'),
           FocusableSettingsTile(
             title: const Text('Choose photo or animation'),
             onPressed: () => ArcScreensaver.selectMedia(context, video: false),
@@ -186,11 +191,6 @@ class ArcDisplayPage extends StatelessWidget {
           if (settings.saverPictureFolder.isNotEmpty)
             _toggle('Shuffle pictures', settings.saverPictureShuffle, settings.setSaverPictureShuffle),
           FocusableSettingsTile(
-            title: const Text('Choose looping video'),
-            onPressed: () => ArcScreensaver.selectMedia(context, video: true),
-          ),
-          ..._videoFolderTiles(context, settings, saver: true),
-          FocusableSettingsTile(
             title: const Text('Manage slideshow photos'),
             onPressed: () => manageScreensaverPhotos(context),
           ),
@@ -201,6 +201,13 @@ class ArcDisplayPage extends StatelessWidget {
             settings.setArcSaverSlideSeconds,
             label: (value) => '$value seconds',
           ),
+          const SettingsSectionDivider(label: 'Looping videos'),
+          FocusableSettingsTile(
+            title: const Text('Choose looping video'),
+            onPressed: () => ArcScreensaver.selectMedia(context, video: true),
+          ),
+          ..._videoFolderTiles(context, settings, saver: true),
+          const SettingsSectionDivider(label: 'Appearance'),
           _choice(
             'Background dimming',
             settings.arcSaverDim,
@@ -624,12 +631,19 @@ class ArcDisplayPage extends StatelessWidget {
     BuildContext context, SettingsService settings, {required bool saver}
   ) {
     final options = settings.videoFolderOptions(saver);
+    final plays = settings.videoFolderPlayCount(saver);
     return [
       FocusableSettingsTile(
         title: const Text('Choose video folder'),
         subtitle: const Text('Use all videos in the folder, including MotionBGs downloads'),
         showChevron: true,
         onPressed: () => _chooseVideoFolder(context, settings, saver),
+      ),
+      FocusableSettingsTile(
+        title: const Text('Plays per video'),
+        subtitle: Text(plays == 0 ? 'Use rotation interval' : '$plays before the next video'),
+        showChevron: true,
+        onPressed: () => _chooseVideoPlayCount(context, settings, saver),
       ),
       if (options.folder.isNotEmpty) ...[
         if (!saver)
@@ -643,12 +657,7 @@ class ArcDisplayPage extends StatelessWidget {
         ),
         _toggle('Shuffle videos', options.shuffle,
             (value) => settings.setVideoFolderOptions(saver, shuffle: value)),
-        if (saver)
-          const FocusableSettingsTile(
-            title: Text('Video rotation'),
-            subtitle: Text('Each video plays 20 times. Double-press Back to skip.'),
-          )
-        else _choice(
+        if (!saver && plays == 0) _choice(
           'Video rotation interval',
           options.seconds,
           [0, 10, 30, 60, 300, 900, 1800, 3600, 7200, 21600, 86400],
@@ -668,6 +677,34 @@ class ArcDisplayPage extends StatelessWidget {
           ),
       ],
     ];
+  }
+
+  Future<void> _chooseVideoPlayCount(
+    BuildContext context, SettingsService settings, bool saver,
+  ) async {
+    final selected = settings.videoFolderPlayCount(saver);
+    final choice = await showDialog<int>(
+      context: context,
+      builder: (dialog) => SimpleDialog(
+        title: const Text('Plays per video'),
+        children: [
+          for (final count in [if (!saver) 0, ...SettingsService.videoPlayCounts])
+            ListTile(
+              dense: true,
+              autofocus: count == selected,
+              selected: count == selected,
+              title: Text(switch (count) {
+                0 => 'Use rotation interval',
+                1 => '1 play',
+                _ => '$count plays',
+              }),
+              trailing: count == selected ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(dialog).pop(count),
+            ),
+        ],
+      ),
+    );
+    if (choice != null) await settings.setVideoFolderPlayCount(saver, choice);
   }
 
   Future<void> _chooseVideoFolder(
