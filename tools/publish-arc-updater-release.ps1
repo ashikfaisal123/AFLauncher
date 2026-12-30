@@ -13,7 +13,7 @@ $signer=Join-Path $BuildTools 'apksigner.bat'
 $badging=& $aapt dump badging $Apk
 if($LASTEXITCODE){throw 'Could not read the APK manifest'}
 $package=$badging | Select-String "^package: name='local\.minipc\.arc' versionCode='([0-9]+)' versionName='([0-9]+\.[0-9]+\.[0-9]+)'" | Select-Object -First 1
-if(!$package -or !($badging -match "^native-code:.*'x86_64'")){throw 'Expected a versioned Arc Launcher x86-64 APK'}
+if(!$package -or !($badging -match "^native-code:.*'x86_64'")){throw 'Expected a versioned AFLauncher x86-64 APK'}
 $version=$package.Matches[0].Groups[2].Value
 $code=$package.Matches[0].Groups[1].Value
 $stamp=(Get-Item -LiteralPath $Apk).LastWriteTimeUtc.ToString("yyyyMMdd'T'HHmmss'Z'",[Globalization.CultureInfo]::InvariantCulture)
@@ -32,14 +32,14 @@ $repo='ashikfaisal123/arclauncher-2.0'
 $credential=@('protocol=https','host=github.com',"path=$repo.git",'','') -join "`n"
 $entry=($credential | git credential fill) | Where-Object {$_ -like 'password=*'} | Select-Object -First 1
 if(!$entry){throw 'GitHub publishing credentials are unavailable'}
-$headers=@{Authorization='Bearer '+$entry.Substring(9); Accept='application/vnd.github+json'; 'X-GitHub-Api-Version'='2022-11-28'; 'User-Agent'='Arc-Launcher-Release'}
+$headers=@{Authorization='Bearer '+$entry.Substring(9); Accept='application/vnd.github+json'; 'X-GitHub-Api-Version'='2022-11-28'; 'User-Agent'='AFLauncher-Release'}
 $api="https://api.github.com/repos/$repo/releases"
 $tag="v$version"
-$name="arc-launcher-v$version-$stamp-x86_64.apk"
+$name="aflauncher-v$version-$stamp-x86_64.apk"
 $sha=(Get-FileHash -LiteralPath $Apk).Hash.ToLowerInvariant()
 $draft=Invoke-RestMethod -Method Post -Uri $api -Headers $headers -ContentType 'application/json' -Body (@{
-  tag_name=$tag; target_commitish=$SourceCommit; name="Arc Launcher $build"; draft=$true;
-  body="Signed Arc Launcher update for x86-64 Android TV.`n`nBuild: $build`nAndroid version code: $code`nSource: $SourceCommit`nSHA-256: $sha"
+  tag_name=$tag; target_commitish=$SourceCommit; name="AFLauncher $build"; draft=$true;
+  body="Signed AFLauncher update for x86-64 Android TV.`n`nBuild: $build`nAndroid version code: $code`nSource: $SourceCommit`nSHA-256: $sha"
 } | ConvertTo-Json)
 $uploadEndpoint=$draft.upload_url.Split('{')[0]
 if($uploadEndpoint -notlike "https://uploads.github.com/repos/$repo/releases/*/assets"){throw 'Unexpected GitHub upload endpoint'}

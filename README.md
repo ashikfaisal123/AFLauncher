@@ -1,29 +1,32 @@
-# Arc Launcher 2.0
+# AFLauncher — Alternate Future Launcher
 
-![Arc Launcher 2.0 — neon ink artwork](docs/images/arc-launcher-2.0-brand.webp)
+![AFLauncher — neon portal artwork](docs/images/aflauncher-banner.svg)
 
-An independent Android TV edition by **Ashik Faisal**, based on [Arc Launcher 1.3.0](https://github.com/meddouribadis/arclauncher) and its upstream launcher projects.
+![AFLauncher emblem](docs/images/aflauncher-logo.svg)
+
+**AFLauncher** (Alternate Future Launcher) is an independent Android TV edition by **Ashik Faisal**, based on [Arc Launcher 1.3.0](https://github.com/meddouribadis/arclauncher) and its upstream launcher projects.
 
 This edition includes wallpaper rotation and live wallpapers, optional TV widgets and screensavers, original and themed app icons, Arc Icon Match, remote shortcuts, and display tools. Closing running apps requires an approved root grant. Other features follow the permissions and capabilities of the device.
 
-[UHD Paper](https://www.uhdpaper.com/) is the primary online image source for Home wallpaper and Screensaver. Both sources can be changed independently in Arc settings. The initial selection is applied once; subsequent choices are retained. Previously selected picture/video folders remain available.
+[UHD Paper](https://www.uhdpaper.com/) is the primary online image source for Home wallpaper and Screensaver. Both sources can be changed independently in AFLauncher settings. The initial selection is applied once; subsequent choices are retained. Previously selected picture/video folders remain available.
 
 - [Credits and upstream projects](CREDITS.md)
 - [Bundled wallpaper photo credits](WALLPAPER-CREDITS.md)
 - [Build and signing information](DEVELOPMENT.md)
+- [AFLauncher branding and compatibility notes](BRANDING.md)
 - [GPL license](LICENSE)
 
-The application package is `local.minipc.arc`. This edition uses its own signer and package, so it can coexist with the upstream Google Play app.
+The stable Android application ID remains `local.minipc.arc` to preserve in-place upgrades, installed settings, launcher defaults, and the existing signing identity. This edition retains its separate signing identity and remains distinct from the upstream Google Play app.
 
 ## Screenshots
 
-Captured on a Lenovo mini PC running Arc Launcher TV at 1080p.
+Screenshots below were captured on a Lenovo mini PC running the pre-rebrand Arc Launcher TV build at 1080p. Updated AFLauncher screenshots will be added after device validation.
 
 [![Nine Arc Launcher TV views showing settings, icon controls, wallpaper settings, widgets, app folders, Home, and the screensaver](docs/images/lenovo-gallery/feature-overview.jpg)](docs/images/lenovo-gallery/feature-overview.jpg)
 
 ### Wallpaper-first Home
 
-![Arc Home with a sunset wallpaper, a transparent weather forecast, and a bottom row of favorite apps](docs/images/lenovo-gallery/home.jpg)
+![AFLauncher Home with a sunset wallpaper, a transparent weather forecast, and a bottom row of favorite apps](docs/images/lenovo-gallery/home.jpg)
 
 Keep the wallpaper in view with a compact row of favorites. The optional weather widget shows the current conditions and forecast, and Arc can tint its text and icons to suit the wallpaper.
 
@@ -33,7 +36,7 @@ Keep the wallpaper in view with a compact row of favorites. The optional weather
 | Group related apps under one tile. The tile previews its contents and opens a compact panel. | Choose original or themed icons and adjust how they look together on Home. |
 | **Widget picker** | **UHD Paper controls** |
 | [![Widget picker with weather, clock, system monitor, music controls, and slideshow options](docs/images/lenovo-gallery/widget-picker.jpg)](docs/images/lenovo-gallery/widget-picker.jpg) | [![UHD Paper settings with themes, people filter, image quality, rotation interval, and shuffle](docs/images/lenovo-gallery/wallpaper-controls.jpg)](docs/images/lenovo-gallery/wallpaper-controls.jpg) |
-| Add Arc widgets or widgets supplied by installed apps. Hold OK on an Arc widget to move it, or press OK twice for its options. | Choose themes, filter images with people, select the preferred resolution, and set the rotation and shuffle behavior. |
+| Add AFLauncher widgets or widgets supplied by installed apps. Hold OK on an Arc widget to move it, or press OK twice for its options. | Choose themes, filter images with people, select the preferred resolution, and set the rotation and shuffle behavior. |
 
 ### Six icon packs
 

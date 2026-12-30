@@ -21,6 +21,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:arclauncher/l10n/app_localizations.dart';
 
 import '../weather_source.dart';
+import '../aflauncher_logo.dart';
 import 'arc_feedback_dialog.dart';
 import 'arc_support_dialog.dart';
 
@@ -39,12 +40,9 @@ class LTvLauncherAboutDialog extends StatelessWidget {
     AppLocalizations localizations = AppLocalizations.of(context)!;
 
     return AboutDialog(
-      applicationName: "Arc Launcher 2.0",
+      applicationName: "AFLauncher",
       applicationVersion: "v${packageInfo.version} (${packageInfo.buildNumber})",
-      applicationIcon: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.asset("assets/icon.png", height: 72),
-      ),
+      applicationIcon: const AfLauncherLogo(size: 72),
       applicationLegalese: "Android TV customization by Ashik Faisal · GPL-3.0",
       children: [
         if (onCheckForUpdates != null)
@@ -77,13 +75,13 @@ class LTvLauncherAboutDialog extends StatelessWidget {
               builder: (_) => const ArcSupportDialog(),
             ),
             icon: const Icon(Icons.favorite_border),
-            label: const Text('Support Arc Launcher'),
+            label: const Text('Support AFLauncher'),
           ),
         ),
         const SizedBox(height: 24),
-        Text(localizations.textAboutDialog("https://github.com/meddouribadis/arclauncher")),
+        Text(localizations.textAboutDialog("https://github.com/ashikfaisal123/arclauncher-2.0")),
         const Text(
-          'Upstream: Arc Launcher, LTvLauncher and FLauncher.\n'
+          'Upstream: AFLauncher, LTvLauncher and FLauncher.\n'
           'Icons: Arcticons. Icon Match: U²-Netp and ONNX Runtime Web.\n'
           'Primary wallpaper and screensaver source: UHD Paper (uhdpaper.com).\n'
           'Optional wallpaper sources: Unsplash, Openverse, Reddit and compatible providers.\n'

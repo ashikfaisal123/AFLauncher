@@ -56,7 +56,7 @@ class _ArcSupportDialogState extends State<ArcSupportDialog> {
     final theme = Theme.of(context);
     return AlertDialog(
       icon: Icon(Icons.favorite_border, color: theme.colorScheme.primary),
-      title: const Text('Support Arc Launcher 2.0'),
+      title: const Text('Support AFLauncher'),
       scrollable: true,
       content: SizedBox(
         width: 536,
@@ -75,7 +75,7 @@ class _ArcSupportDialogState extends State<ArcSupportDialog> {
                   width: 256,
                   fit: BoxFit.contain,
                   filterQuality: FilterQuality.none,
-                  semanticLabel: 'QR code for the Arc Launcher Stripe donation page',
+                  semanticLabel: 'QR code for the AFLauncher Stripe donation page',
                 ),
               ),
             ),
@@ -86,7 +86,7 @@ class _ArcSupportDialogState extends State<ArcSupportDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Enjoying Arc Launcher?',
+                    'Enjoying AFLauncher?',
                     style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),

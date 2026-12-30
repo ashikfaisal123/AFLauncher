@@ -142,6 +142,7 @@ String? cleanReleaseNotes(String? notes) {
 
 class UpdateService {
   static const String _owner = "ashikfaisal123";
+  // Legacy repository endpoint retained until GitHub repository rename is verified.
   static const String _repo = "arclauncher-2.0";
   static const _downloadTimeout = Duration(seconds: 30);
   static const _apkSizeLimit = 150 * 1024 * 1024;
@@ -179,11 +180,11 @@ class UpdateService {
     try {
       if (uri.scheme != 'https' || uri.host != 'github.com' ||
           !uri.path.startsWith('/$_owner/$_repo/releases/download/')) {
-        throw const FormatException('Unexpected Arc release download address.');
+        throw const FormatException('Unexpected AFLauncher release download address.');
       }
       final request = await httpClient.getUrl(uri);
       request.headers.set(HttpHeaders.acceptHeader, "application/octet-stream");
-      request.headers.set(HttpHeaders.userAgentHeader, "ArcLauncher-Updater");
+      request.headers.set(HttpHeaders.userAgentHeader, "AFLauncher-Updater");
       final response = await request.close().timeout(_downloadTimeout);
 
       if (response.statusCode != HttpStatus.ok) {
@@ -199,7 +200,7 @@ class UpdateService {
         await updatesDirectory.create(recursive: true);
       }
 
-      final fileName = 'arc-update.apk';
+      final fileName = 'aflauncher-update.apk';
       final file = File("${updatesDirectory.path}/$fileName");
       partial = File('${file.path}.pending');
       final output = await partial.open(mode: FileMode.write);
@@ -207,11 +208,11 @@ class UpdateService {
       try {
         await for (final bytes in response.timeout(_downloadTimeout)) {
           received += bytes.length;
-          if (received > _apkSizeLimit) throw const FormatException('Arc update is too large.');
+          if (received > _apkSizeLimit) throw const FormatException('AFLauncher update is too large.');
           await output.writeFrom(bytes);
         }
         if (received == 0 || (response.contentLength >= 0 && received != response.contentLength)) {
-          throw const FormatException('Incomplete Arc update download.');
+          throw const FormatException('Incomplete AFLauncher update download.');
         }
       } finally {
         await output.close();
@@ -242,7 +243,7 @@ class UpdateService {
       final request = await httpClient.getUrl(uri);
       request.headers
           .set(HttpHeaders.acceptHeader, "application/vnd.github+json");
-      request.headers.set(HttpHeaders.userAgentHeader, "ArcLauncher-Updater");
+      request.headers.set(HttpHeaders.userAgentHeader, "AFLauncher-Updater");
 
       final response = await request.close().timeout(_downloadTimeout);
       if (response.statusCode != HttpStatus.ok) {

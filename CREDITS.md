@@ -1,6 +1,6 @@
 # Credits
 
-**Ashik Faisal** adapted Arc Launcher 2.0 for Android TV on the Lenovo mini PC and the Android TV Intel build.
+**Ashik Faisal** adapted AFLauncher (formerly Arc Launcher 2.0) for Android TV on the Lenovo mini PC and the Android TV Intel build.
 
 ## Launcher and runtime
 

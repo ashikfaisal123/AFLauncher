@@ -27,7 +27,7 @@ class ArcFeedbackDialog extends StatelessWidget {
           width: 296,
           height: 296,
           filterQuality: FilterQuality.none,
-          semanticLabel: 'QR code for the Arc Launcher Anonymeter form',
+          semanticLabel: 'QR code for the AFLauncher Anonymeter form',
         ),
         const SizedBox(height: 12),
         const Text('anonymeter.com/f/j7jukyn5zp', textAlign: TextAlign.center),

@@ -67,16 +67,16 @@
 
     <application
         android:allowBackup="true"
-        android:banner="@drawable/banner"
+        android:banner="@drawable/aflauncher_tv_banner"
         android:fullBackupContent="true"
-        android:icon="@mipmap/ic_launcher"
-        android:label="Arc Launcher TV"
+        android:icon="@drawable/aflauncher_icon"
+        android:label="AFLauncher"
         android:requestLegacyExternalStorage="true"
         android:usesCleartextTraffic="true">
         <service
             android:name=".RemoteRecentsService"
             android:exported="true"
-            android:label="Arc remote app switching"
+            android:label="AFLauncher remote app switching"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -133,7 +133,7 @@
         <service
             android:name=".ClockScreensaverService"
             android:exported="true"
-            android:label="Arc Launcher Clock"
+            android:label="AFLauncher Clock"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
                 <action android:name="android.service.dreams.DreamService" />
