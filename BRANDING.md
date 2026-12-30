@@ -28,4 +28,4 @@ Build and smoke-test `github` release for x86_64, confirm the icon and TV banner
 
 ## Historic GitHub releases
 
-A one-time GitHub Actions workflow changes historical release titles and display descriptions from Arc Launcher to AFLauncher. It deliberately preserves release tags and the filenames of already-published signed APKs, because changing their download URLs could break bookmarks and existing update installations. New APKs use the `aflauncher-v...` filename via `tools/publish-aflauncher-updater-release.ps1`.
+A completed one-time GitHub Actions workflow updated historical release titles and display descriptions from Arc Launcher to AFLauncher. It deliberately preserves release tags and the filenames of already-published signed APKs, because changing their download URLs could break bookmarks and existing update installations. Newly signed APKs will use the `aflauncher-v...` filename via `tools/publish-aflauncher-updater-release.ps1`.

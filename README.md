@@ -18,6 +18,8 @@ This edition includes wallpaper rotation and live wallpapers, optional TV widget
 
 The stable Android application ID remains `local.minipc.arc` to preserve in-place upgrades, installed settings, launcher defaults, and the existing signing identity. This edition retains its separate signing identity and remains distinct from the upstream Google Play app.
 
+**Signed APK status:** Existing releases through `v2.1.44` were built before the AFLauncher source rebrand. Their release titles now say AFLauncher, but the installed app name and icon in those APKs may still use the previous branding. The replacement signed APK has not yet been built or verified.
+
 ## Screenshots
 
 Screenshots below were captured on a Lenovo mini PC running the earlier launcher build at 1080p. Updated AFLauncher screenshots will be added after device validation.
