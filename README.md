@@ -19,6 +19,8 @@ The application package is `local.minipc.arc`. This edition uses its own signer 
 
 Captured on a Lenovo mini PC running Arc Launcher TV at 1080p.
 
+[![Nine Arc Launcher TV views showing settings, icon controls, wallpaper settings, widgets, app folders, Home, and the screensaver](docs/images/lenovo-gallery/feature-overview.jpg)](docs/images/lenovo-gallery/feature-overview.jpg)
+
 ### Wallpaper-first Home
 
 ![Arc Home with a sunset wallpaper, a transparent weather forecast, and a bottom row of favorite apps](docs/images/lenovo-gallery/home.jpg)
