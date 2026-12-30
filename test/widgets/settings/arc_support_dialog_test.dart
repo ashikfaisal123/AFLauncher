@@ -28,7 +28,7 @@ void main() {
       locale: const Locale('en'),
       home: LTvLauncherAboutDialog(
         packageInfo: PackageInfo(
-          appName: 'Arc Launcher 2.0',
+          appName: 'AFLauncher',
           packageName: 'local.minipc.arc',
           version: '2.1.43',
           buildNumber: '1',

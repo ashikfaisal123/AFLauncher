@@ -7,7 +7,7 @@ class ArcSupportDialog extends StatefulWidget {
   const ArcSupportDialog({super.key});
 
   static const paymentUrl = 'https://buy.stripe.com/5kQ14o7zN4rdaUw9HoeQM00';
-  static const qrAsset = 'assets/arc-donation-qr.png';
+  static const qrAsset = 'assets/aflauncher-donation-qr.png';
 
   @override
   State<ArcSupportDialog> createState() => _ArcSupportDialogState();

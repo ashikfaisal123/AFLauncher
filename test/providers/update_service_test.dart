@@ -4,35 +4,35 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group("isAbiSplitApk", () {
     test("detects ABI-split release assets", () {
-      expect(isAbiSplitApk("arclauncher-1.0.5-arm64-v8a.apk"), isTrue);
-      expect(isAbiSplitApk("arclauncher-1.0.5-armeabi-v7a.apk"), isTrue);
-      expect(isAbiSplitApk("arclauncher-1.0.5-x86_64.apk"), isTrue);
-      expect(isAbiSplitApk("arclauncher-1.0.5-x86.apk"), isTrue);
+      expect(isAbiSplitApk("aflauncher-1.0.5-arm64-v8a.apk"), isTrue);
+      expect(isAbiSplitApk("aflauncher-1.0.5-armeabi-v7a.apk"), isTrue);
+      expect(isAbiSplitApk("aflauncher-1.0.5-x86_64.apk"), isTrue);
+      expect(isAbiSplitApk("aflauncher-1.0.5-x86.apk"), isTrue);
     });
 
     test("treats universal assets as non-split", () {
-      expect(isAbiSplitApk("arclauncher-1.0.5.apk"), isFalse);
-      expect(isAbiSplitApk("arclauncher.apk"), isFalse);
-      expect(isAbiSplitApk("arc-launcher-universal-release.apk"), isFalse);
+      expect(isAbiSplitApk("aflauncher-1.0.5.apk"), isFalse);
+      expect(isAbiSplitApk("aflauncher.apk"), isFalse);
+      expect(isAbiSplitApk("aflauncher-universal-release.apk"), isFalse);
     });
   });
 
   group("pickReleaseApk", () {
     const assets = [
       {
-        "name": "arclauncher-1.0.5-arm64-v8a.apk",
+        "name": "aflauncher-1.0.5-arm64-v8a.apk",
         "browser_download_url": "https://example.com/arm64.apk",
       },
       {
-        "name": "arclauncher-1.0.5-armeabi-v7a.apk",
+        "name": "aflauncher-1.0.5-armeabi-v7a.apk",
         "browser_download_url": "https://example.com/armeabi.apk",
       },
       {
-        "name": "arclauncher-1.0.5.apk",
+        "name": "aflauncher-1.0.5.apk",
         "browser_download_url": "https://example.com/universal.apk",
       },
       {
-        "name": "arclauncher.apk",
+        "name": "aflauncher.apk",
         "browser_download_url": "https://example.com/alias.apk",
       },
     ];
@@ -40,14 +40,14 @@ void main() {
     test("prefers the device ABI split when known", () {
       final picked = pickReleaseApk(assets, deviceAbi: "armeabi-v7a");
 
-      expect(picked?.name, "arclauncher-1.0.5-armeabi-v7a.apk");
+      expect(picked?.name, "aflauncher-1.0.5-armeabi-v7a.apk");
       expect(picked?.url, "https://example.com/armeabi.apk");
     });
 
     test("falls back to universal when the device ABI is missing", () {
       final picked = pickReleaseApk(assets, deviceAbi: "mips");
 
-      expect(picked?.name, "arclauncher-1.0.5.apk");
+      expect(picked?.name, "aflauncher-1.0.5.apk");
       expect(picked?.url, "https://example.com/universal.apk");
     });
 
@@ -56,43 +56,43 @@ void main() {
     test("prefers the version-stamped universal when ABI is unknown", () {
       final picked = pickReleaseApk(assets);
 
-      expect(picked?.name, "arclauncher-1.0.5.apk");
+      expect(picked?.name, "aflauncher-1.0.5.apk");
       expect(picked?.url, "https://example.com/universal.apk");
     });
 
     test("still resolves a valid universal if the alias sorts first", () {
       final picked = pickReleaseApk([
         {
-          "name": "arclauncher.apk",
+          "name": "aflauncher.apk",
           "browser_download_url": "https://example.com/alias.apk",
         },
         {
-          "name": "arclauncher-1.0.10-arm64-v8a.apk",
+          "name": "aflauncher-1.0.10-arm64-v8a.apk",
           "browser_download_url": "https://example.com/arm64.apk",
         },
         {
-          "name": "arclauncher-1.0.10.apk",
+          "name": "aflauncher-1.0.10.apk",
           "browser_download_url": "https://example.com/versioned.apk",
         },
       ]);
 
-      expect(picked?.name, "arclauncher.apk");
+      expect(picked?.name, "aflauncher.apk");
       expect(isAbiSplitApk(picked!.name), isFalse);
     });
 
     test("falls back to first APK when no universal exists", () {
       final picked = pickReleaseApk([
         {
-          "name": "arclauncher-1.0.5-arm64-v8a.apk",
+          "name": "aflauncher-1.0.5-arm64-v8a.apk",
           "browser_download_url": "https://example.com/arm64.apk",
         },
         {
-          "name": "arclauncher-1.0.5-armeabi-v7a.apk",
+          "name": "aflauncher-1.0.5-armeabi-v7a.apk",
           "browser_download_url": "https://example.com/armeabi.apk",
         },
       ]);
 
-      expect(picked?.name, "arclauncher-1.0.5-arm64-v8a.apk");
+      expect(picked?.name, "aflauncher-1.0.5-arm64-v8a.apk");
     });
   });
 
@@ -123,7 +123,7 @@ void main() {
 
     test("strips Full Changelog links and simplifies PR/issue URLs", () {
       const raw = """
-Arc Launcher v1.0.10
+AFLauncher v1.0.10
 
 ## What's Changed
 * Fix crashing on startup by @dev in https://github.com/meddouribadis/arclauncher/pull/43
