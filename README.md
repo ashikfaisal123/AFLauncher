@@ -35,6 +35,12 @@ Keep the wallpaper in view with a compact row of favorites. The optional weather
 | [![Widget picker with weather, clock, system monitor, music controls, and slideshow options](docs/images/lenovo-gallery/widget-picker.jpg)](docs/images/lenovo-gallery/widget-picker.jpg) | [![UHD Paper settings with themes, people filter, image quality, rotation interval, and shuffle](docs/images/lenovo-gallery/wallpaper-controls.jpg)](docs/images/lenovo-gallery/wallpaper-controls.jpg) |
 | Add Arc widgets or widgets supplied by installed apps. Hold OK on an Arc widget to move it, or press OK twice for its options. | Choose themes, filter images with people, select the preferred resolution, and set the rotation and shuffle behavior. |
 
+### Six icon packs
+
+[![The same Lenovo app row with Original App Icons, Classic, Prism Glass Tiles, Prism Glass Lenses, Midnight OLED, and Xenon Neon](docs/images/lenovo-gallery/icon-pack-comparison.jpg)](docs/images/lenovo-gallery/icon-pack-comparison.jpg)
+
+Go to **Settings → Home icons → Icon pack** and press OK to cycle through the six styles. Icon size and opacity can be adjusted from the same panel.
+
 ### Full-screen screensaver
 
 ![Arc screensaver showing ocean waves with an understated clock and weather overlay](docs/images/lenovo-gallery/screensaver.jpg)
