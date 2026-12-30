@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   align-release-names:
-    if: ${{ github.event.head_commit.message == 'AFLauncher: rename historical GitHub releases' }}
+    if: "${{ github.event.head_commit.message == 'AFLauncher: rename historical GitHub releases' }}"
     runs-on: ubuntu-latest
     steps:
       - name: Update release titles and descriptions only
