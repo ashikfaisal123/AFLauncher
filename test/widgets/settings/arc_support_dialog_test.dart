@@ -37,7 +37,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final support = find.text('Support Arc Launcher');
+    final support = find.text('Support AFLauncher');
     final feedback = find.text('Send feedback');
     expect(tester.getTopLeft(support).dy, greaterThan(tester.getTopLeft(feedback).dy));
     await tester.ensureVisible(support);
@@ -46,7 +46,7 @@ void main() {
 
     expect(find.byType(ArcSupportDialog), findsOneWidget);
     expect(find.text(ArcSupportDialog.paymentUrl), findsOneWidget);
-    expect(find.bySemanticsLabel('QR code for the Arc Launcher Stripe donation page'), findsOneWidget);
+    expect(find.bySemanticsLabel('QR code for the AFLauncher Stripe donation page'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });
 

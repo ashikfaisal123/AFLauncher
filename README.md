@@ -28,7 +28,7 @@ Screenshots below were captured on a Lenovo mini PC running the pre-rebrand Arc 
 
 ![AFLauncher Home with a sunset wallpaper, a transparent weather forecast, and a bottom row of favorite apps](docs/images/lenovo-gallery/home.jpg)
 
-Keep the wallpaper in view with a compact row of favorites. The optional weather widget shows the current conditions and forecast, and Arc can tint its text and icons to suit the wallpaper.
+Keep the wallpaper in view with a compact row of favorites. The optional weather widget shows the current conditions and forecast, and AFLauncher can tint its text and icons to suit the wallpaper.
 
 | App folders | Home icon appearance |
 | --- | --- |
@@ -36,7 +36,7 @@ Keep the wallpaper in view with a compact row of favorites. The optional weather
 | Group related apps under one tile. The tile previews its contents and opens a compact panel. | Choose original or themed icons and adjust how they look together on Home. |
 | **Widget picker** | **UHD Paper controls** |
 | [![Widget picker with weather, clock, system monitor, music controls, and slideshow options](docs/images/lenovo-gallery/widget-picker.jpg)](docs/images/lenovo-gallery/widget-picker.jpg) | [![UHD Paper settings with themes, people filter, image quality, rotation interval, and shuffle](docs/images/lenovo-gallery/wallpaper-controls.jpg)](docs/images/lenovo-gallery/wallpaper-controls.jpg) |
-| Add AFLauncher widgets or widgets supplied by installed apps. Hold OK on an Arc widget to move it, or press OK twice for its options. | Choose themes, filter images with people, select the preferred resolution, and set the rotation and shuffle behavior. |
+| Add AFLauncher widgets or widgets supplied by installed apps. Hold OK on an AFLauncher widget to move it, or press OK twice for its options. | Choose themes, filter images with people, select the preferred resolution, and set the rotation and shuffle behavior. |
 
 ### Six icon packs
 
@@ -46,6 +46,6 @@ Go to **Settings → Home icons → Icon pack** and press OK to cycle through th
 
 ### Full-screen screensaver
 
-![Arc screensaver showing ocean waves with an understated clock and weather overlay](docs/images/lenovo-gallery/screensaver.jpg)
+![AFLauncher screensaver showing ocean waves with an understated clock and weather overlay](docs/images/lenovo-gallery/screensaver.jpg)
 
 Give the screensaver its own wallpaper source and rotation interval, and arrange the clock and weather separately from Home.

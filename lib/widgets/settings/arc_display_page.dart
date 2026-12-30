@@ -161,7 +161,7 @@ class ArcDisplayPage extends StatelessWidget {
             settings.arcSaverDelay,
             [0, 1, 3, 5, 10, 15, 30, 60],
             settings.setArcSaverDelay,
-            label: (value) => value == 0 ? 'Off' : '$value min on Arc Home',
+            label: (value) => value == 0 ? 'Off' : '$value min on AFLauncher Home',
           ),
           const SettingsSectionDivider(label: 'Background source'),
           _choice(
@@ -615,13 +615,13 @@ class ArcDisplayPage extends StatelessWidget {
     } on PlatformException catch (error) {
       if (context.mounted && error.code != 'picker_busy') {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(error.message ?? 'Arc could not open that wallpaper.'),
+          content: Text(error.message ?? 'AFLauncher could not open that wallpaper.'),
         ));
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Arc could not open that wallpaper.')),
+          const SnackBar(content: Text('AFLauncher could not open that wallpaper.')),
         );
       }
     }

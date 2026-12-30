@@ -8,7 +8,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: ArcFeedbackDialog(kind: kind)));
       expect(find.text(kind.label), findsOneWidget);
       expect(find.text('anonymeter.com/f/j7jukyn5zp'), findsOneWidget);
-      expect(find.bySemanticsLabel('QR code for the Arc Launcher Anonymeter form'), findsOneWidget);
+      expect(find.bySemanticsLabel('QR code for the AFLauncher Anonymeter form'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
     });
   }

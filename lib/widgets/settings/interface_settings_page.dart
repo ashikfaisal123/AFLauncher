@@ -147,7 +147,7 @@ Future<void> _chooseRenderingResolution(BuildContext context) async {
   final applied = await channel.invokeMethod<bool>('arcSetLauncherResolution', choice);
   if (applied != true && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Android could not change UI size. Check Arc’s root access.')),
+      const SnackBar(content: Text('Android could not change UI size. Check AFLauncher’s root access.')),
     );
   }
 }

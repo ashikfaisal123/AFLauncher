@@ -81,7 +81,7 @@ class LTvLauncherAboutDialog extends StatelessWidget {
         const SizedBox(height: 24),
         Text(localizations.textAboutDialog("https://github.com/ashikfaisal123/arclauncher-2.0")),
         const Text(
-          'Upstream: AFLauncher, LTvLauncher and FLauncher.\n'
+          'Upstream: Arc Launcher, LTvLauncher and FLauncher.\n'
           'Icons: Arcticons. Icon Match: U²-Netp and ONNX Runtime Web.\n'
           'Primary wallpaper and screensaver source: UHD Paper (uhdpaper.com).\n'
           'Optional wallpaper sources: Unsplash, Openverse, Reddit and compatible providers.\n'

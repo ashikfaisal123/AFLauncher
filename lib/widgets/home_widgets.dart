@@ -533,7 +533,7 @@ Future<bool?> _editWidget(
                   'Disk used',
                   'Download',
                   'Upload',
-                  'Arc CPU',
+                  'AFLauncher CPU',
                 ]),
               if (id == 'photos') ...[
                 choice('Slide interval', 'interval', const [
@@ -1729,7 +1729,7 @@ const _metricLabels = {
   'disk': 'Disk used',
   'download': 'Download',
   'upload': 'Upload',
-  'launcherCpu': 'Arc CPU',
+  'launcherCpu': 'AFLauncher CPU',
 };
 
 bool _isRate(String metric) => metric == 'download' || metric == 'upload';
@@ -1792,7 +1792,7 @@ Future<List<Map<String, String>>> _audiusTracks(String input) async {
     Uri.https('api.audius.co', '/v1/tracks/search', {
       'query': input,
       'limit': '28',
-      'app_name': 'ArcLauncher',
+      'app_name': 'AFLauncher',
     }),
   );
   return [
@@ -1806,7 +1806,7 @@ Future<List<Map<String, String>>> _audiusTracks(String input) async {
             'artist': (track['user'] as Map?)?['name']?.toString() ?? '',
             'source': 'Audius',
             'url': Uri.https('api.audius.co', '/v1/tracks/$id/stream', {
-              'app_name': 'ArcLauncher',
+              'app_name': 'AFLauncher',
             }).toString(),
           },
   ];

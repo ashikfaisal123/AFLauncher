@@ -109,7 +109,7 @@ class SettingsPanelPage extends StatelessWidget {
                 FocusableSettingsTile(
                   leading: const Icon(Icons.rocket_launch_outlined),
                   title: const Text('App at startup'),
-                  subtitle: const Text('When Arc is the default Home app'),
+                  subtitle: const Text('When AFLauncher is the default Home app'),
                   onPressed: () => _chooseStartupApp(context),
                 ),
                 FocusableSettingsTile(
