@@ -14,7 +14,7 @@ Future<void> showWeatherDataCredits(BuildContext context) => showDialog<void>(
     title: const Text('Weather data source'),
     content: const Text(
       'Weather data by Open-Meteo · CC BY 4.0. '
-      'Arc rounds temperatures and turns condition codes into animated icons.',
+      'AFLauncher rounds temperatures and turns condition codes into animated icons.',
     ),
     actions: [
       TextButton(

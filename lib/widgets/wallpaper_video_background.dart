@@ -34,7 +34,7 @@ class WallpaperVideoBackground extends StatefulWidget {
     this.onEnded,
   }) : assert(file != null || uri != null);
 
-  /// Local video file (Arc's own video wallpaper).
+  /// Local video file (AFLauncher's own video wallpaper).
   final File? file;
 
   /// Remote or content uri to stream (provider plugin wallpapers). Never

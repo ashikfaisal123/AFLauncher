@@ -29,7 +29,7 @@ final class WidgetStream {
 
     WidgetStream(Context context) {
         var source = new DefaultHttpDataSource.Factory()
-                .setUserAgent("Arc Launcher")
+                .setUserAgent("AFLauncher")
                 .setConnectTimeoutMs(12000)
                 .setReadTimeoutMs(15000);
         player = new ExoPlayer.Builder(context)
@@ -39,7 +39,7 @@ final class WidgetStream {
         player.setHandleAudioBecomingNoisy(true);
         player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                 .buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build());
-        session = new MediaSession(context, "Arc widget stream");
+        session = new MediaSession(context, "AFLauncher widget stream");
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { resume(); }
             @Override public void onPause() { player.pause(); }

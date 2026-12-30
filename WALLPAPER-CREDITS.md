@@ -1,8 +1,8 @@
-# Arc wallpaper and looping video credits
+# AFLauncher wallpaper and looping video credits
 
 ## Primary online source
 
-[UHD Paper](https://www.uhdpaper.com/) is the default Home wallpaper and Screensaver provider. Arc uses its public Blogger feed and image variants at runtime; Home and Screensaver have independent source settings and caches. Individual artwork retains its creator's rights. No new wallpaper image files are bundled by this source-selection update.
+[UHD Paper](https://www.uhdpaper.com/) is the default Home wallpaper and Screensaver provider. AFLauncher uses its public Blogger feed and image variants at runtime; Home and Screensaver have independent source settings and caches. Individual artwork retains its creator's rights. No new wallpaper image files are bundled by this source-selection update.
 
 ## Lenovo library
 
@@ -18,7 +18,7 @@
 
 Individual video creators could not be verified from the saved files. The exported loops contain video only.
 
-## Original Arc wallpaper pack
+## Original bundled wallpaper pack (legacy)
 
 The numbered files correspond to these Unsplash photo pages.
 

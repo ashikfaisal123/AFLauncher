@@ -49,7 +49,7 @@ class ArcDisplayPage extends StatelessWidget {
             settings.useXenonTheme,
             [false, true],
             settings.setUseXenonTheme,
-            label: (value) => value ? 'Xenon Neon' : 'Arc',
+            label: (value) => value ? 'Xenon Neon' : 'AFLauncher Classic',
           ),
           _choice(
             'Icon size',

@@ -2,9 +2,9 @@
   <style>
     .text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: bold; font-size: 80px; }
     .dark { fill: #1A1A1A; }
-    .purple { fill: #7C4DFF; }
+    .purple { fill: #FF972A; }
   </style>
   <text x="50%" y="65%" dominant-baseline="middle" text-anchor="middle" class="text">
-    <tspan class="purple">Arc </tspan><tspan class="dark">Launcher</tspan>
+    <tspan class="purple">AF</tspan><tspan class="dark">Launcher</tspan>
   </text>
 </svg>

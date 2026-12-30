@@ -306,10 +306,10 @@ class WallpaperService extends ChangeNotifier {
       if (_initialized) await _refreshImageWallpaper(target);
       return true;
     } on PlatformException catch (error) {
-      debugPrint('Arc wallpaper rotation: ${error.code}');
+      debugPrint('AFLauncher wallpaper rotation: ${error.code}');
       return false;
     } on FileSystemException catch (error) {
-      debugPrint('Arc wallpaper rotation: ${error.message}');
+      debugPrint('AFLauncher wallpaper rotation: ${error.message}');
       return false;
     } finally {
       if (pending != null && await pending.exists()) await pending.delete();

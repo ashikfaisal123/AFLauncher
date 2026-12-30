@@ -369,13 +369,15 @@ Future<bool?> _editWidget(
         String? target,
       }) {
         final item = target ?? id;
+        String displayChoice(String value) =>
+            key == 'theme' && value == 'Arc' ? 'AFLauncher Classic' : value;
         return _WidgetChoice(
           label: label,
-          value: _option(prefs, item, key, options.first),
+          value: displayChoice(_option(prefs, item, key, options.first)),
           onPressed: () async {
             final value = await preview(() => editWidgetChoice(
               context, title: label, current: _option(prefs, item, key, options.first),
-              choices: options, label: (value) => value, alignment: alignment,
+              choices: options, label: displayChoice, alignment: alignment,
               onPreview: (value) {
                 _dimensionDraft = (item, key, value);
                 _homeWidgets.notifyListeners();
