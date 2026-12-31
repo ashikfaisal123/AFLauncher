@@ -1,10 +1,10 @@
 # AFLauncher — Alternate Future Launcher
 
-![AFLauncher — uploaded neon portal artwork](docs/images/aflauncher-uploaded-hero.png)
+![AFLauncher running full-screen on a Lenovo Android TV mini PC, with a weather widget above the favorites row](docs/images/lenovo-gallery/home.jpg)
 
 <p align="center"><img src="assets/icon.png" alt="AFLauncher uploaded glossy orange, pink and violet AF portal icon" width="220" /></p>
 
-**AFLauncher** (Alternate Future Launcher) is an independent Android TV edition by **Ashik Faisal**, based on [Arc Launcher 1.3.0](https://github.com/meddouribadis/arclauncher) and its upstream launcher projects.
+**AFLauncher** (Alternate Future Launcher) is a remote-first home screen for Android TV, Google TV, and Android TV mini PCs, developed by **Ashik Faisal**, based on [Arc Launcher 1.3.0](https://github.com/meddouribadis/arclauncher) and its upstream launcher projects.
 
 This edition includes wallpaper rotation and live wallpapers, optional TV widgets and screensavers, original and themed app icons, Arc Icon Match, remote shortcuts, and display tools. Closing running apps requires an approved root grant. Other features follow the permissions and capabilities of the device.
 
@@ -18,9 +18,9 @@ This edition includes wallpaper rotation and live wallpapers, optional TV widget
 
 The stable Android application ID remains `local.minipc.arc` to preserve in-place upgrades, installed settings, launcher defaults, and the existing signing identity. This edition retains its separate signing identity and remains distinct from the upstream Google Play app.
 
-**Selected official artwork:** the neon portal logo and matching banner above are the approved AFLauncher branding. Android launcher resources and the About screen now use the same icon. A GitHub [social-preview image](docs/images/aflauncher-social-preview.jpg) is also available for repository settings.
+The neon portal logo is the AFLauncher app icon.
 
-**Signed APK status:** Existing releases through `v2.1.44` were built before the AFLauncher source rebrand. Their release titles now say AFLauncher, but the installed app name and icon in those APKs may still use the previous branding. The replacement signed APK has not yet been built or verified.
+**Signed APK:** [AFLauncher 2.1.47 for x86-64 Android TV](https://github.com/ashikfaisal123/AFLauncher/releases/tag/v2.1.47) includes the AFLauncher name and neon icon.
 
 ## Screenshots
 
