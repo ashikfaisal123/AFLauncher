@@ -48,6 +48,7 @@ import 'package:arclauncher/widgets/settings/watch_next_max_items_page.dart';
 import 'package:arclauncher/widgets/settings/interface_settings_page.dart';
 import 'package:arclauncher/widgets/settings/general_settings_page.dart';
 import 'package:arclauncher/widgets/settings/screensaver_clock_style_page.dart';
+import 'package:arclauncher/widgets/settings/phone_sharing_page.dart';
 import 'package:arclauncher/widgets/settings/arc_display_page.dart';
 import 'package:arclauncher/models/app.dart';
 import 'package:arclauncher/widgets/settings/slideshow_sources_panel_page.dart';
@@ -120,6 +121,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
                       );
                     case WallpaperProvidersPage.routeName:
                       return _FastPageRoute(builder: (_) => WallpaperProvidersPage());
+                    case PhoneSharingPage.routeName:
+                      return _FastPageRoute(builder: (_) => const PhoneSharingPage());
                     case StatusBarPanelPage.routeName:
                       return _FastPageRoute(builder: (_) => StatusBarPanelPage());
                     case GradientPanelPage.routeName:

@@ -1139,6 +1139,15 @@ class WallpaperService extends ChangeNotifier {
     await _activateImportedWallpaper();
   }
 
+  Future<void> importSharedMedia(File source, {required bool video}) async {
+    if (video) {
+      await _saveVideo(source, _wallpaperVideoFile);
+    } else {
+      await _saveImage(source, _wallpaperFile);
+    }
+    await _activateImportedWallpaper();
+  }
+
   Future<void> _activateImportedWallpaper() async {
     if (_rotationReady && _rotationMode != 'off') {
       await setLocalRotation(mode: 'off', seconds: _rotationSeconds);

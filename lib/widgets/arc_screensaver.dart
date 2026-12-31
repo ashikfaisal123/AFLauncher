@@ -98,6 +98,22 @@ class ArcScreensaver extends StatefulWidget {
     }
   }
 
+  static Future<void> importSharedMedia(
+    SettingsService settings,
+    File source, {
+    required bool video,
+  }) async {
+    final file = await _mediaFile(video);
+    final pending = File('${file.path}.shared');
+    try {
+      await source.copy(pending.path);
+      await pending.rename(file.path);
+      await settings.setArcSaverBackground(video ? 'Video' : 'Photo or GIF');
+    } finally {
+      if (await pending.exists()) await pending.delete();
+    }
+  }
+
   @override
   State<ArcScreensaver> createState() => _ArcScreensaverState();
 }

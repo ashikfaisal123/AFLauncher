@@ -38,6 +38,7 @@ import 'arc_display_page.dart';
 import 'wallpaper_panel_page.dart';
 import 'wallpaper_providers_page.dart';
 import 'watch_next_panel_page.dart';
+import 'phone_sharing_page.dart';
 
 class SettingsPanelPage extends StatelessWidget {
   static const String routeName = "settings_panel";
@@ -97,6 +98,12 @@ class SettingsPanelPage extends StatelessWidget {
                   subtitle: const Text('Manage installed wallpaper providers'),
                   showChevron: true,
                   onPressed: () => Navigator.of(context).pushNamed(WallpaperProvidersPage.routeName),
+                ),
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.phonelink_outlined),
+                  title: const Text('Phone sharing'),
+                  showChevron: true,
+                  onPressed: () => Navigator.of(context).pushNamed(PhoneSharingPage.routeName),
                 ),
                 const SettingsSectionDivider(),
                 FocusableSettingsTile(
