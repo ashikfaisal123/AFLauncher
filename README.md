@@ -2,7 +2,7 @@
 
 ![AFLauncher — uploaded neon portal artwork](docs/images/aflauncher-uploaded-hero.png)
 
-<p align="center"><img src="docs/images/aflauncher-logo.webp" alt="AFLauncher selected glossy orange, pink and violet AF portal icon" width="220" /></p>
+<p align="center"><img src="assets/icon.png" alt="AFLauncher uploaded glossy orange, pink and violet AF portal icon" width="220" /></p>
 
 **AFLauncher** (Alternate Future Launcher) is an independent Android TV edition by **Ashik Faisal**, based on [Arc Launcher 1.3.0](https://github.com/meddouribadis/arclauncher) and its upstream launcher projects.
 

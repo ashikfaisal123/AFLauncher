@@ -16,11 +16,10 @@
 
 ## Assets
 
-- `docs/images/aflauncher-logo.webp` — selected glossy AF icon displayed in the README.
 - `docs/images/aflauncher-uploaded-hero.png` — uploaded GitHub hero artwork.
 - `docs/images/aflauncher-banner.webp` — matching neon portal TV artwork.
 - `docs/images/aflauncher-social-preview.jpg` — 1280 × 640 repository social-preview upload source (GitHub Settings > General > Social preview).
-- `assets/icon.png` — selected AF icon used in the About screen.
+- `assets/icon.png` — uploaded AF icon displayed in the README and About screen.
 - `assets/banner.png` — matching TV banner.
 - `android/app/src/main/res/drawable-nodpi/aflauncher_icon.png` — Android native launcher icon.
 - `android/app/src/main/res/drawable-nodpi/aflauncher_tv_banner.png` — Android TV banner.
