@@ -911,13 +911,13 @@ abstract class AppLocalizations {
   /// No description provided for @watchNextSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Watch Next'**
+  /// **'Continue Watching'**
   String get watchNextSectionTitle;
 
   /// No description provided for @showWatchNextSection.
   ///
   /// In en, this message translates to:
-  /// **'Show Watch Next Section'**
+  /// **'Show Continue Watching on Home'**
   String get showWatchNextSection;
 
   /// No description provided for @watchNextPermissionTitle.

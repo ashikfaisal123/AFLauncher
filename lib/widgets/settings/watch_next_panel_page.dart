@@ -73,10 +73,12 @@ class _WatchNextPanelPageState extends State<WatchNextPanelPage> {
 
     final availablePkgs = watchNextService.availablePackageNames;
     final excludedPkgs = settingsService.watchNextExcludedPackages.toSet();
-    final knownPkgs = {...availablePkgs, ...excludedPkgs};
+    final selectedPkgs = settingsService.watchNextSelectedSources.toSet();
+    final selectedOnly = settingsService.watchNextSelectedSourcesOnly;
+    final knownPkgs = {...availablePkgs, ...excludedPkgs, ...selectedPkgs};
 
     final List<String> displayPkgs;
-    if (_showAllApps) {
+    if (_showAllApps || selectedOnly) {
       final allInstalled = appsService.applications.map((a) => a.packageName).toSet();
       displayPkgs = {...knownPkgs, ...allInstalled}.toList();
     } else {
@@ -207,7 +209,14 @@ class _WatchNextPanelPageState extends State<WatchNextPanelPage> {
                   onPressed: _isRefreshing ? null : () => _refreshContent(context, localizations),
                 ),
 
-                const SettingsSectionDivider(),
+                const SettingsSectionDivider(label: 'Continue Watching sources'),
+                RoundedSwitchListTile(
+                  title: const Text('Only show selected apps'),
+                  subtitle: const Text('Choose which streaming, IPTV, and Live TV apps can appear here.'),
+                  secondary: const Icon(Icons.filter_list),
+                  value: selectedOnly,
+                  onChanged: settingsService.setWatchNextSelectedSourcesOnly,
+                ),
                 Padding(
                   padding: const EdgeInsets.only(top: 8, bottom: 4),
                   child: Text(
@@ -220,7 +229,7 @@ class _WatchNextPanelPageState extends State<WatchNextPanelPage> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
-                    localizations.watchNextFilterAppsDescription,
+                    'Apps appear on Home when they publish viewing activity through Android TV. Selecting an app does not grant access to its private history.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -243,11 +252,13 @@ class _WatchNextPanelPageState extends State<WatchNextPanelPage> {
                     final bool isExcluded = settingsService.isWatchNextPackageExcluded(pkg);
 
                     return RoundedSwitchListTile(
-                      value: !isExcluded,
-                      onChanged: (_) => settingsService.toggleWatchNextExcludedPackage(pkg),
+                      value: selectedOnly ? selectedPkgs.contains(pkg) : !isExcluded,
+                      onChanged: (_) => selectedOnly
+                          ? settingsService.toggleWatchNextSelectedSource(pkg)
+                          : settingsService.toggleWatchNextExcludedPackage(pkg),
                       title: Text(appName, style: Theme.of(context).textTheme.bodyMedium),
                       subtitle: Text(
-                        pkg,
+                        availablePkgs.contains(pkg) ? 'Publishing viewing activity' : 'No viewing activity reported',
                         style: const TextStyle(fontSize: 10, color: Colors.white54),
                       ),
                       secondary: _AppIcon(packageName: pkg, appsService: appsService),
@@ -255,7 +266,7 @@ class _WatchNextPanelPageState extends State<WatchNextPanelPage> {
                   }),
 
                 const SizedBox(height: 8),
-                Center(
+                if (!selectedOnly) Center(
                   child: TextButton.icon(
                     onPressed: () => setState(() => _showAllApps = !_showAllApps),
                     icon: Icon(_showAllApps ? Icons.filter_list : Icons.apps_outlined, size: 18),

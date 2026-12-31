@@ -440,10 +440,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickNightVideoWallpaper => 'Pick night video';
 
   @override
-  String get watchNextSectionTitle => 'Watch Next';
+  String get watchNextSectionTitle => 'Continue Watching';
 
   @override
-  String get showWatchNextSection => 'Show Watch Next Section';
+  String get showWatchNextSection => 'Show Continue Watching on Home';
 
   @override
   String get watchNextPermissionTitle => 'Watch Next permission required';

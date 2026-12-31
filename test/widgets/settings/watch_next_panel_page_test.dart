@@ -172,7 +172,7 @@ void main() {
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
 
-    expect(find.text('Watch Next'), findsWidgets);
+    expect(find.text('Continue Watching'), findsWidgets);
     expect(find.text('Maximum programs'), findsOneWidget);
     expect(find.text('Unlimited'), findsOneWidget);
     expect(find.text('Refresh content'), findsOneWidget);
@@ -191,6 +191,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(watchNextService.forceRefreshed, isTrue);
+  });
+
+  testWidgets('selected source mode keeps its own app selections', (tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Only show selected apps'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plex'));
+    await tester.pumpAndSettle();
+
+    expect(settingsService.watchNextSelectedSourcesOnly, isTrue);
+    expect(settingsService.watchNextSelectedSources, ['com.plexapp.android']);
+    expect(settingsService.watchNextExcludedPackages, isEmpty);
   });
 
   testWidgets('toggling an app switch updates excluded packages', (tester) async {

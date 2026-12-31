@@ -1,5 +1,8 @@
 # Credits
 
+- [Lounge](https://github.com/Gingerbreadfork/lounge) inspired per-app Continue Watching controls and a dedicated plugin entry.
+- [TV Launcher](https://github.com/Darkvinx88/TvLauncher) inspired the small icons used to distinguish media settings on a TV.
+
 **Ashik Faisal** developed AFLauncher as a customized edition built on upstream Arc Launcher for Android TV on the Lenovo mini PC and the Android TV Intel build.
 
 ## Launcher and runtime

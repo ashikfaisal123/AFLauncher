@@ -198,11 +198,13 @@ class WatchNextService extends ChangeNotifier {
 
   void _applyFilterAndNotify() {
     final excluded = _settingsService?.watchNextExcludedPackages ?? const [];
+    final selectedOnly = _settingsService?.watchNextSelectedSourcesOnly ?? false;
+    final selected = _settingsService?.watchNextSelectedSources.toSet() ?? const <String>{};
     final hideWithoutImages = _settingsService?.watchNextHideProgramsWithoutImages ?? false;
     final maxItems = _settingsService?.watchNextMaxItems ?? 0;
     Iterable<WatchNextItem> filtered = _allRawItems.where((item) {
       final pkg = item.packageName;
-      if (pkg != null && excluded.contains(pkg)) {
+      if (selectedOnly ? !selected.contains(pkg) : excluded.contains(pkg)) {
         return false;
       }
       if (hideWithoutImages && !itemHasImage(item)) {

@@ -116,16 +116,19 @@ class ArcDisplayPage extends StatelessWidget {
           const SettingsSectionDivider(label: 'Single file'),
           FocusableSettingsTile(
             autofocus: true,
+            leading: const Icon(Icons.animation),
             title: const Text('Choose GIF or animated WebP'),
             onPressed: () => _chooseWallpaper(context, video: false),
           ),
           FocusableSettingsTile(
+            leading: const Icon(Icons.video_library_outlined),
             title: const Text('Choose looping video'),
             subtitle: const Text('Plays muted'),
             onPressed: () => _chooseWallpaper(context, video: true),
           ),
           if (context.watch<WallpaperService>().hasVideoBackground || settings.homeVideoFolderEnabled)
             FocusableSettingsTile(
+              leading: const Icon(Icons.wallpaper_outlined),
               title: const Text('Return to regular wallpaper'),
               onPressed: () => context.read<WallpaperService>().stopHomeLiveWallpaper(),
             ),
@@ -153,6 +156,7 @@ class ArcDisplayPage extends StatelessWidget {
           const SettingsSectionDivider(label: 'Preview and start'),
           FocusableSettingsTile(
             autofocus: true,
+            leading: const Icon(Icons.play_circle_outline),
             title: const Text('Preview screensaver'),
             onPressed: () => ArcScreensaver.show(context),
           ),
@@ -162,6 +166,7 @@ class ArcDisplayPage extends StatelessWidget {
             [0, 1, 3, 5, 10, 15, 30, 60],
             settings.setArcSaverDelay,
             label: (value) => value == 0 ? 'Off' : '$value min on AFLauncher Home',
+            icon: Icons.timer_outlined,
           ),
           const SettingsSectionDivider(label: 'Background source'),
           _choice(
@@ -169,19 +174,23 @@ class ArcDisplayPage extends StatelessWidget {
             settings.arcSaverBackground,
             SettingsService.saverBackgrounds,
             settings.setArcSaverBackground,
+            icon: Icons.wallpaper_outlined,
           ),
           if (settings.arcSaverBackground == SettingsService.uhdPaperSaverBackground)
             FocusableSettingsTile(
+              leading: const Icon(Icons.wallpaper_outlined),
               title: const Text('UHD Paper settings'),
               showChevron: true,
               onPressed: () => Navigator.of(context).pushNamed(UhdPaperPanelPage.saverRouteName),
             ),
           const SettingsSectionDivider(label: 'Pictures and slideshow'),
           FocusableSettingsTile(
+            leading: const Icon(Icons.image_outlined),
             title: const Text('Choose photo or animation'),
             onPressed: () => ArcScreensaver.selectMedia(context, video: false),
           ),
           FocusableSettingsTile(
+            leading: const Icon(Icons.folder_open),
             title: const Text('Choose picture folder'),
             subtitle: const Text('Play all pictures as a slideshow'),
             onPressed: () => selectMediaFolder(
@@ -191,6 +200,7 @@ class ArcDisplayPage extends StatelessWidget {
           if (settings.saverPictureFolder.isNotEmpty)
             _toggle('Shuffle pictures', settings.saverPictureShuffle, settings.setSaverPictureShuffle),
           FocusableSettingsTile(
+            leading: const Icon(Icons.photo_library_outlined),
             title: const Text('Manage slideshow photos'),
             onPressed: () => manageScreensaverPhotos(context),
           ),
@@ -200,9 +210,11 @@ class ArcDisplayPage extends StatelessWidget {
             [5, 10, 15, 30, 60],
             settings.setArcSaverSlideSeconds,
             label: (value) => '$value seconds',
+            icon: Icons.timer_outlined,
           ),
           const SettingsSectionDivider(label: 'Looping videos'),
           FocusableSettingsTile(
+            leading: const Icon(Icons.video_library_outlined),
             title: const Text('Choose looping video'),
             onPressed: () => ArcScreensaver.selectMedia(context, video: true),
           ),
@@ -214,13 +226,16 @@ class ArcDisplayPage extends StatelessWidget {
             [0, 25, 45, 65, 85],
             settings.setArcSaverDim,
             label: (value) => '$value%',
+            icon: Icons.brightness_medium_outlined,
           ),
           FocusableSettingsTile(
+            leading: const Icon(Icons.widgets_outlined),
             title: const Text('Widgets'),
             showChevron: true,
             onPressed: () => Navigator.of(context).pushNamed(saverWidgetsRoute),
           ),
           FocusableSettingsTile(
+            leading: const Icon(Icons.settings_outlined),
             title: const Text('Android screensaver settings'),
             showChevron: true,
             onPressed: () => const MethodChannel('me.efesser.flauncher/method')
@@ -324,12 +339,14 @@ class ArcDisplayPage extends StatelessWidget {
           [60, 75, 90, 100, 115, 130, 150, 175],
           (value) => settings.setSaverWidgetSize(kind, value), percent),
       FocusableSettingsTile(
+        leading: const Icon(Icons.width_normal),
         title: const Text('Width (length)'),
         subtitle: Text(width == 0 ? 'Automatic' : '$width dp'),
         showChevron: true,
         onPressed: () => setDimension(horizontal: true),
       ),
       FocusableSettingsTile(
+        leading: const Icon(Icons.height),
         title: const Text('Height'),
         subtitle: Text(height == 0 ? 'Automatic' : '$height dp'),
         showChevron: true,
@@ -361,6 +378,7 @@ class ArcDisplayPage extends StatelessWidget {
         choice('Animate weather icons', SaverWidgetField.animation, settings.arcSaverWeatherAnimation,
             [false, true], settings.setArcSaverWeatherAnimation, toggle),
         FocusableSettingsTile(
+          leading: const Icon(Icons.location_on_outlined),
           title: const Text('Weather location'),
           showChevron: true,
           onPressed: () => chooseScreensaverWeatherLocation(context),
@@ -373,6 +391,7 @@ class ArcDisplayPage extends StatelessWidget {
             (value) => '${value[0].toUpperCase()}${value.substring(1)}'),
       if (kind == SaverWidgetKind.photos) ...[
         FocusableSettingsTile(
+          leading: const Icon(Icons.photo_library_outlined),
           title: const Text('Manage slideshow photos'),
           onPressed: () => manageScreensaverPhotos(context),
         ),
@@ -380,6 +399,7 @@ class ArcDisplayPage extends StatelessWidget {
             [5, 10, 15, 30, 60, 120], settings.setSaverPhotoWidgetSeconds, (value) => '$value seconds'),
       ],
       FocusableSettingsTile(
+        leading: const Icon(Icons.play_circle_outline),
         title: const Text('Preview screensaver'),
         onPressed: () => ArcScreensaver.show(context),
       ),
@@ -566,10 +586,12 @@ class ArcDisplayPage extends StatelessWidget {
     String Function(T)? label,
     bool autofocus = false,
     bool adjustable = false,
+    IconData? icon,
   }) {
     final index = choices.indexOf(value);
     final tile = FocusableSettingsTile(
       autofocus: autofocus,
+      leading: icon == null ? null : Icon(icon),
       title: Text(title),
       subtitle: Text(label?.call(value) ?? value.toString()),
       trailing: adjustable
@@ -634,12 +656,14 @@ class ArcDisplayPage extends StatelessWidget {
     final plays = settings.videoFolderPlayCount(saver);
     return [
       FocusableSettingsTile(
+        leading: const Icon(Icons.folder_open),
         title: const Text('Choose video folder'),
         subtitle: const Text('Use all videos in the folder, including MotionBGs downloads'),
         showChevron: true,
         onPressed: () => _chooseVideoFolder(context, settings, saver),
       ),
       FocusableSettingsTile(
+        leading: const Icon(Icons.repeat),
         title: const Text('Plays per video'),
         subtitle: Text(plays == 0 ? 'Use rotation interval' : '$plays before the next video'),
         showChevron: true,
@@ -650,6 +674,7 @@ class ArcDisplayPage extends StatelessWidget {
           _toggle('Use video folder on Home', settings.homeVideoFolderEnabled,
               settings.setHomeVideoFolderEnabled),
         FocusableSettingsTile(
+          leading: const Icon(Icons.category_outlined),
           title: const Text('Video category'),
           subtitle: Text(options.category.isEmpty ? 'All categories' : options.category),
           showChevron: true,
@@ -669,9 +694,11 @@ class ArcDisplayPage extends StatelessWidget {
             _ => '${value ~/ 3600} hr',
           },
           adjustable: true,
+          icon: Icons.timer_outlined,
         ),
         if (!saver && settings.homeVideoFolderEnabled)
           FocusableSettingsTile(
+            leading: const Icon(Icons.skip_next_outlined),
             title: const Text('Next video'),
             onPressed: () => context.read<WallpaperService>().advanceHomeWallpaper(),
           ),

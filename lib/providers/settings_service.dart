@@ -688,6 +688,22 @@ class SettingsService extends ChangeNotifier {
   List<String> get watchNextExcludedPackages =>
       _sharedPreferences.getStringList(_watchNextExcludedPackages) ?? const [];
 
+  bool get watchNextSelectedSourcesOnly =>
+      _sharedPreferences.getBool('watch_next_selected_sources_only') ?? false;
+
+  List<String> get watchNextSelectedSources =>
+      _sharedPreferences.getStringList('watch_next_selected_sources') ?? const [];
+
+  Future<void> setWatchNextSelectedSourcesOnly(bool enabled) =>
+      _setDisplayBool('watch_next_selected_sources_only', enabled);
+
+  Future<void> toggleWatchNextSelectedSource(String packageName) async {
+    final packages = watchNextSelectedSources.toSet();
+    if (!packages.remove(packageName)) packages.add(packageName);
+    await _sharedPreferences.setStringList('watch_next_selected_sources', packages.toList()..sort());
+    notifyListeners();
+  }
+
   Future<void> setWatchNextExcludedPackages(List<String> packages) async {
     await _sharedPreferences.setStringList(_watchNextExcludedPackages, packages);
     notifyListeners();

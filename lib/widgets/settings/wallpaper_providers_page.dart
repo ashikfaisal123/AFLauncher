@@ -6,10 +6,7 @@ import 'package:arclauncher/widgets/settings/settings_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Lists installed Projectivy wallpaper provider plugins (e.g. Aerial Views)
-/// and stores the selected one. Stage 1 of plugin wallpaper support: discovery
-/// and selection; wallpaper playback from the selected provider lands with the
-/// service binding stage.
+/// Discovers installed wallpaper providers and configures the active provider.
 class WallpaperProvidersPage extends StatefulWidget {
   static const String routeName = "wallpaper_providers_panel";
 
@@ -30,6 +27,7 @@ class _WallpaperProvidersPageState extends State<WallpaperProvidersPage> {
   }
 
   Future<void> _loadProviders() async {
+    if (!_loading) setState(() => _loading = true);
     final providers = await FLauncherChannel().getWallpaperProviders();
     if (!mounted) return;
     setState(() {
@@ -53,6 +51,12 @@ class _WallpaperProvidersPageState extends State<WallpaperProvidersPage> {
                   ? const Center(child: CircularProgressIndicator())
                   : ListView(
                       children: [
+                        const SettingsSectionDivider(label: 'Installed wallpaper plugins'),
+                        FocusableSettingsTile(
+                          leading: const Icon(Icons.refresh),
+                          title: const Text('Scan for plugins'),
+                          onPressed: _loadProviders,
+                        ),
                         _radioTile(context, service, localizations.wallpaperPluginsNone, null),
                         for (final provider in _providers)
                           _radioTile(

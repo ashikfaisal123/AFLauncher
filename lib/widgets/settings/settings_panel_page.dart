@@ -36,6 +36,8 @@ import 'package:arclauncher/l10n/app_localizations.dart';
 import 'focusable_settings_tile.dart';
 import 'arc_display_page.dart';
 import 'wallpaper_panel_page.dart';
+import 'wallpaper_providers_page.dart';
+import 'watch_next_panel_page.dart';
 
 class SettingsPanelPage extends StatelessWidget {
   static const String routeName = "settings_panel";
@@ -81,6 +83,7 @@ class SettingsPanelPage extends StatelessWidget {
                   ('Home icons', Icons.opacity, ArcDisplayPage.iconsRoute),
                   (localizations.wallpaper, Icons.wallpaper_outlined, WallpaperPanelPage.routeName),
                   ('Screensaver', Icons.nightlight_outlined, ArcDisplayPage.saverRoute),
+                  (localizations.watchNextSectionTitle, Icons.play_circle_outline, WatchNextPanelPage.routeName),
                 ])
                   FocusableSettingsTile(
                     showChevron: true,
@@ -88,6 +91,13 @@ class SettingsPanelPage extends StatelessWidget {
                     title: Text(label),
                     onPressed: () => Navigator.of(context).pushNamed(route),
                   ),
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.extension_outlined),
+                  title: const Text('Plugins'),
+                  subtitle: const Text('Manage installed wallpaper providers'),
+                  showChevron: true,
+                  onPressed: () => Navigator.of(context).pushNamed(WallpaperProvidersPage.routeName),
+                ),
                 const SettingsSectionDivider(),
                 FocusableSettingsTile(
                   leading: const Icon(Icons.monitor_outlined),
