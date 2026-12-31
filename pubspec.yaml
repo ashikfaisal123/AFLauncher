@@ -44,8 +44,8 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1
   drift_local_storage_inspector: ^0.7.0
 
-# Launcher identity is defined by the source-controlled Android vector resources.
-# Do not regenerate the app icon from the legacy assets/icon.png bitmap.
+# Launcher identity uses the selected AFLauncher PNG resources in android/app/src/main/res.
+# assets/icon.png is the matching source for the About dialog; do not overwrite via flutter_launcher_icons.
 flutter:
   generate: true
   uses-material-design: true

@@ -3,7 +3,7 @@
 **Display name:** AFLauncher  
 **Expansion:** Alternate Future Launcher  
 **Primary identity:** orange → amber → pink → violet neon portal with an angular AF monogram.  
-**Status:** rebrand source assets and visible labels; APK build/signing/device validation pending.
+**Status:** approved neon artwork synchronized across repository and Android source; signed APK build and live-device validation pending.
 
 ## Compatibility guarantees
 
@@ -12,15 +12,19 @@
 - Preserve established Java/Dart class names, stored preferences, widget IDs, method channels, and service authorities unless a deliberate migration is implemented.
 - The GitHub repository has been renamed to `ashikfaisal123/AFLauncher`. Both updater and release publisher target the new canonical URL. Legacy GitHub redirects can still serve older links, but new builds use the renamed endpoint.
 - Keep upstream Arc Launcher, LTvLauncher, and FLauncher credits and GPL notices intact.
-- The historic screenshots and old binary icon assets remain for archival purposes; the manifest now points at AFLauncher vector drawables and the About page uses the AFLauncher logo painter.
+- The selected original neon AF monogram is the single visual source of truth. Its resized PNGs are used by Android and the About screen; GitHub uses optimized versions of the same selected image. Historic screenshots remain archived.
 
 ## Assets
 
-- `docs/images/aflauncher-logo.svg` — GitHub logo.
-- `docs/images/aflauncher-banner.svg` — GitHub hero banner.
-- `android/app/src/main/res/drawable/aflauncher_icon.xml` — native app icon.
-- `android/app/src/main/res/drawable/aflauncher_tv_banner.xml` — Android TV banner.
-- `lib/widgets/aflauncher_logo.dart` — in-app About icon.
+- `docs/images/aflauncher-logo.webp` — selected glossy AF icon displayed in the README.
+- `docs/images/aflauncher-banner.webp` — matching neon portal GitHub hero banner.
+- `docs/images/aflauncher-social-preview.jpg` — 1280 × 640 repository social-preview upload source (GitHub Settings > General > Social preview).
+- `assets/icon.png` — selected AF icon used in the About screen.
+- `assets/banner.png` — matching TV banner.
+- `android/app/src/main/res/drawable-nodpi/aflauncher_icon.png` — Android native launcher icon.
+- `android/app/src/main/res/drawable-nodpi/aflauncher_tv_banner.png` — Android TV banner.
+- `android/app/src/main/res/mipmap-*/ic_launcher.png` — density-specific icon variants.
+- `android/app/src/main/res/drawable-*/ic_launcher_foreground.png` — safe-area adaptive foreground variants.
 
 ## Before publishing
 

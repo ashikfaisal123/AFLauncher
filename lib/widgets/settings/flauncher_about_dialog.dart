@@ -21,7 +21,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:arclauncher/l10n/app_localizations.dart';
 
 import '../weather_source.dart';
-import '../aflauncher_logo.dart';
 import 'arc_feedback_dialog.dart';
 import 'arc_support_dialog.dart';
 
@@ -42,7 +41,10 @@ class LTvLauncherAboutDialog extends StatelessWidget {
     return AboutDialog(
       applicationName: "AFLauncher",
       applicationVersion: "v${packageInfo.version} (${packageInfo.buildNumber})",
-      applicationIcon: const AfLauncherLogo(size: 72),
+      applicationIcon: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Image.asset('assets/icon.png', width: 72, height: 72, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+      ),
       applicationLegalese: "Android TV customization by Ashik Faisal · GPL-3.0",
       children: [
         if (onCheckForUpdates != null)
