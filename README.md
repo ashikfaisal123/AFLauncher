@@ -1,6 +1,6 @@
 # AFLauncher — Alternate Future Launcher
 
-![AFLauncher — selected neon portal banner](docs/images/aflauncher-banner.webp)
+![AFLauncher — uploaded neon portal artwork](docs/images/aflauncher-uploaded-hero.png)
 
 <p align="center"><img src="docs/images/aflauncher-logo.webp" alt="AFLauncher selected glossy orange, pink and violet AF portal icon" width="220" /></p>
 
