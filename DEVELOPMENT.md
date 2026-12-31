@@ -18,7 +18,7 @@ Both About feedback entries display the bundled Anonymeter QR code. If the form 
 
 ## Optional project support
 
-About → Support AFLauncher opens the optional one-time Stripe payment link. The bundled official QR code is `assets/aflauncher-donation-qr.png`; if the checkout URL changes, update `ArcSupportDialog.paymentUrl`, the image and the README link together. The Android method channel opens only HTTPS links on `buy.stripe.com` in an external browser. The app does not collect payment information or require donations to use its features.
+About → Support AFLauncher opens the optional one-time Stripe payment link. If the checkout URL changes, update `ArcSupportDialog.paymentUrl` and regenerate the text-free QR at `assets/aflauncher-donation-qr.png` with a four-module white margin. The Android method channel opens only HTTPS links on `buy.stripe.com` in an external browser. The app does not collect payment information or require donations.
 
 ## AFLauncher branding
 
