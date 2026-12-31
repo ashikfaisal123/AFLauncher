@@ -20,7 +20,7 @@ The stable Android application ID remains `local.minipc.arc` to preserve in-plac
 
 The neon portal logo is the AFLauncher app icon.
 
-**Signed APK:** [AFLauncher 2.1.47 for x86-64 Android TV](https://github.com/ashikfaisal123/AFLauncher/releases/tag/v2.1.47) includes the AFLauncher name and neon icon.
+**Signed APK:** [AFLauncher 2.1.48 for x86-64 Android TV](https://github.com/ashikfaisal123/AFLauncher/releases/tag/v2.1.48) adds TV-approved phone sharing. Open **Settings → Phone sharing** to send a photo or video and review it on the TV.
 
 ## Screenshots
 
