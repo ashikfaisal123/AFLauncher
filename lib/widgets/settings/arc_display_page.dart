@@ -276,8 +276,9 @@ class ArcDisplayPage extends StatelessWidget {
     final isClockOrDate = kind == SaverWidgetKind.clock || kind == SaverWidgetKind.date;
     final width = settings.saverWidgetWidth(kind);
     final height = settings.saverWidgetHeight(kind);
-    final position = settings.saverWidgetPosition(kind).alignment;
-    final alignment = position.y < 0 ? Alignment.bottomCenter : Alignment.topCenter;
+    final placement = settings.saverWidgetPlacement(kind);
+    final alignment = placement.vertical < 50
+        ? Alignment.bottomCenter : Alignment.topCenter;
     Widget preview(SaverWidgetField field, Object value) => ArcScreensaver(
       widgetPreview: (kind: kind, field: field, value: value),
     );
@@ -352,9 +353,22 @@ class ArcDisplayPage extends StatelessWidget {
         showChevron: true,
         onPressed: () => setDimension(horizontal: false),
       ),
-      choice('Position', SaverWidgetField.position, settings.saverWidgetPosition(kind),
-          SaverWidgetPosition.values, (value) => settings.setSaverWidgetPosition(kind, value),
-          (value) => value.label),
+      FocusableSettingsTile(
+        title: const Text('Position and alignment'),
+        subtitle: Text('${placement.horizontal}% across, ${placement.vertical}% down'),
+        showChevron: true,
+        onPressed: () async {
+          final value = await editWidgetPlacement(
+            context,
+            current: placement,
+            alignment: alignment,
+            preview: (value) => preview(SaverWidgetField.placement, value),
+          );
+          if (value != null && value != placement && context.mounted) {
+            await settings.setSaverWidgetPlacement(kind, value);
+          }
+        },
+      ),
       if (isClockOrDate)
         choice('Shape', SaverWidgetField.shape, settings.saverWidgetShape(kind),
             SaverWidgetShape.values, (value) => settings.setSaverWidgetShape(kind, value),

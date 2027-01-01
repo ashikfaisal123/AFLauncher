@@ -1,5 +1,121 @@
 import 'package:flutter/material.dart';
 
+import '../../models/screensaver_widget_style.dart';
+
+Future<WidgetPlacementSettings?> editWidgetPlacement(
+  BuildContext context, {
+  required WidgetPlacementSettings current,
+  required Alignment alignment,
+  ValueChanged<WidgetPlacementSettings>? onPreview,
+  Widget Function(WidgetPlacementSettings)? preview,
+}) {
+  var draft = current;
+  return showDialog<WidgetPlacementSettings>(
+    context: context,
+    barrierColor: Colors.transparent,
+    builder: (context) => StatefulBuilder(
+      builder: (context, refresh) {
+        void update({
+          int? horizontal,
+          int? vertical,
+          WidgetContentAlignment? contentAlignment,
+        }) {
+          refresh(() {
+            draft = (
+              horizontal: horizontal ?? draft.horizontal,
+              vertical: vertical ?? draft.vertical,
+              contentAlignment: contentAlignment ?? draft.contentAlignment,
+            );
+          });
+          onPreview?.call(draft);
+        }
+
+        Widget axis(
+          String title,
+          int value,
+          ValueChanged<double> change, {
+          bool autofocus = false,
+        }) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$title · $value%'),
+            Slider(
+              autofocus: autofocus,
+              value: value.toDouble(),
+              max: 100,
+              divisions: 100,
+              label: '$value%',
+              onChanged: change,
+            ),
+          ],
+        );
+
+        final dialog = AlertDialog(
+          alignment: alignment,
+          title: const Text('Position and alignment'),
+          content: SizedBox(
+            width: 430,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  axis(
+                    'Horizontal position',
+                    draft.horizontal,
+                    (value) => update(horizontal: value.round()),
+                    autofocus: true,
+                  ),
+                  axis(
+                    'Vertical position',
+                    draft.vertical,
+                    (value) => update(vertical: value.round()),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('Content alignment'),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final value in WidgetContentAlignment.values)
+                        ChoiceChip(
+                          label: Text(value.label),
+                          selected: draft.contentAlignment == value,
+                          onSelected: (_) => update(contentAlignment: value),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, draft),
+              child: const Text('Apply'),
+            ),
+          ],
+        );
+        if (preview == null) return dialog;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(
+              child: ExcludeFocus(
+                child: ExcludeSemantics(child: preview(draft)),
+              ),
+            ),
+            dialog,
+          ],
+        );
+      },
+    ),
+  );
+}
+
 Future<int?> editWidgetDimension(
   BuildContext context, {
   required String title,

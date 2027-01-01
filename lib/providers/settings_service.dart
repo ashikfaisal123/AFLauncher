@@ -446,6 +446,33 @@ class SettingsService extends ChangeNotifier {
         _sharedPreferences.getString(_saverWidgetKey(kind, 'position'))
       ] ?? kind.position;
 
+  int saverWidgetAxis(SaverWidgetKind kind, {required bool horizontal}) {
+    final position = saverWidgetPosition(kind).alignment;
+    final fallback = ((1 + (horizontal ? position.x : position.y)) * 50).round();
+    return (_sharedPreferences.getInt(_saverWidgetKey(kind, horizontal ? 'x' : 'y')) ??
+        fallback).clamp(0, 100);
+  }
+
+  WidgetContentAlignment saverWidgetContentAlignment(SaverWidgetKind kind) =>
+      WidgetContentAlignment.values.asNameMap()[
+        _sharedPreferences.getString(_saverWidgetKey(kind, 'content_alignment'))
+      ] ?? WidgetContentAlignment.automatic;
+
+  WidgetPlacementSettings saverWidgetPlacement(SaverWidgetKind kind) => (
+    horizontal: saverWidgetAxis(kind, horizontal: true),
+    vertical: saverWidgetAxis(kind, horizontal: false),
+    contentAlignment: saverWidgetContentAlignment(kind),
+  );
+
+  Future<void> setSaverWidgetPlacement(SaverWidgetKind kind, WidgetPlacementSettings value) async {
+    await Future.wait([
+      _sharedPreferences.setInt(_saverWidgetKey(kind, 'x'), value.horizontal),
+      _sharedPreferences.setInt(_saverWidgetKey(kind, 'y'), value.vertical),
+      _sharedPreferences.setString(_saverWidgetKey(kind, 'content_alignment'), value.contentAlignment.name),
+    ]);
+    notifyListeners();
+  }
+
   SaverWidgetColor saverWidgetColor(SaverWidgetKind kind) =>
       SaverWidgetColor.values.asNameMap()[
         _sharedPreferences.getString(_saverWidgetKey(kind, 'color'))

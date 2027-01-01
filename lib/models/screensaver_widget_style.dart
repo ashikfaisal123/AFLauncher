@@ -1,5 +1,22 @@
 import 'package:flutter/material.dart';
 
+enum WidgetContentAlignment {
+  automatic('Automatic', Alignment.center),
+  left('Left', Alignment.centerLeft),
+  center('Center', Alignment.center),
+  right('Right', Alignment.centerRight);
+
+  const WidgetContentAlignment(this.label, this.alignment);
+  final String label;
+  final Alignment alignment;
+}
+
+typedef WidgetPlacementSettings = ({
+  int horizontal,
+  int vertical,
+  WidgetContentAlignment contentAlignment,
+});
+
 enum SaverWidgetPosition {
   topLeft('Top left', Alignment.topLeft),
   topCenter('Top center', Alignment.topCenter),
@@ -66,7 +83,7 @@ enum SaverWidgetShape {
 }
 
 enum SaverWidgetField {
-  enabled, dateMode, layout, size, width, height, position, shape, color,
+  enabled, dateMode, layout, size, width, height, placement, shape, color,
   backgroundOpacity, contentOpacity, wallpaperBlend, border, animation,
   clockStyle, photoInterval,
 }

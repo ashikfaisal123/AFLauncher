@@ -256,6 +256,8 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
     };
     final explicitWidth = value(SaverWidgetField.width, settings.saverWidgetWidth(kind));
     final explicitHeight = value(SaverWidgetField.height, settings.saverWidgetHeight(kind));
+    final placement = value(SaverWidgetField.placement, settings.saverWidgetPlacement(kind));
+    final contentAlignment = placement.contentAlignment;
     final homeAccent = context.select<WallpaperService, Color?>((service) => service.widgetAccent);
     final saverAccent = _backgroundMode == 'Black'
         ? const Color(0xFF909090)
@@ -288,6 +290,7 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
         contentOpacity: contentOpacity,
         wallpaperBlend: blend,
         wallpaperAccent: saverAccent,
+        contentAlignment: contentAlignment,
         decoration: explicitHeight == 0 ? decoration : const BoxDecoration(),
       ),
       SaverWidgetKind.clock => AlternativeLauncherView(
@@ -296,7 +299,8 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
           showDate: _dateMode(settings) == SaverDateMode.linked &&
               (preview?.kind != SaverWidgetKind.date || preview?.field == SaverWidgetField.dateMode),
       ),
-      SaverWidgetKind.date => Center(
+      SaverWidgetKind.date => Align(
+          alignment: contentAlignment.alignment,
           child: ScreensaverDateText(
             format: switch (layout) {
               'Full date' => 'EEEE, MMMM d',
@@ -322,15 +326,22 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
       ),
       SaverWidgetKind.system => ScreensaverSystemMonitor(layout: layout),
     };
+    final Widget alignedContent = contentAlignment == WidgetContentAlignment.automatic ||
+        (kind != SaverWidgetKind.system && kind != SaverWidgetKind.photos)
+        ? content
+        : Align(
+            alignment: contentAlignment.alignment,
+            child: FractionallySizedBox(widthFactor: .85, child: content),
+          );
     final Widget contents = kind == SaverWidgetKind.weather ? content : Opacity(
       opacity: contentOpacity,
-      child: textTint == null || blend == 0 ? content : Theme(
+      child: textTint == null || blend == 0 ? alignedContent : Theme(
         data: theme.copyWith(textTheme: theme.textTheme.apply(
           bodyColor: textTint, displayColor: textTint,
         )),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: textTint),
-          child: content,
+          child: alignedContent,
         ),
       ),
     );
@@ -340,9 +351,12 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
     );
     return Align(
       key: ValueKey(kind),
-      alignment: value(SaverWidgetField.position, settings.saverWidgetPosition(kind)).alignment,
+      alignment: Alignment(
+        placement.horizontal / 50 - 1,
+        placement.vertical / 50 - 1,
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(8),
         child: DecoratedBox(
           decoration: explicitHeight > 0 ? decoration : const BoxDecoration(),
           child: SizedBox(
@@ -352,6 +366,7 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
               padding: EdgeInsets.all(explicitHeight > 0 && kind != SaverWidgetKind.weather ? 12 : 0),
               child: FittedBox(
                 fit: BoxFit.contain,
+                alignment: contentAlignment.alignment,
                 child: SizedBox(width: width, child: card),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../models/screensaver_widget_style.dart';
 import 'wallpaper_glass.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -40,6 +41,7 @@ const _platform = MethodChannel('me.efesser.flauncher/method');
 const _widgetProviders = EventChannel('local.minipc.arc/widget-providers');
 final _homeWidgets = ChangeNotifier();
 (String, String, String?)? _dimensionDraft;
+(String, WidgetPlacementSettings)? _positionDraft;
 (String, String, int)? _appearanceDraft;
 List<String>? _widgetOrderDraft;
 String? _placementResetDraft;
@@ -316,6 +318,7 @@ Future<bool?> _editWidget(
   BuildContext context,
   SharedPreferences prefs,
   String id,
+  Offset position,
 ) {
   var previewing = false;
   final box = context.findRenderObject() as RenderBox?;
@@ -345,6 +348,7 @@ Future<bool?> _editWidget(
           _appearanceDraft = null;
           _widgetOrderDraft = null;
           _placementResetDraft = null;
+          _positionDraft = null;
           _homeWidgets.notifyListeners();
           if (context.mounted) refresh(() => previewing = false);
         }
@@ -495,16 +499,49 @@ Future<bool?> _editWidget(
                     }
                   },
                 ),
+              _WidgetChoice(
+                label: 'Position and alignment',
+                value: '${(position.dx * 100).round()}% across, ${(position.dy * 100).round()}% down',
+                onPressed: () async {
+                  final current = (
+                    horizontal: (position.dx * 100).round(),
+                    vertical: (position.dy * 100).round(),
+                    contentAlignment: _savedContentAlignment(prefs, id),
+                  );
+                  final value = await preview(() => editWidgetPlacement(
+                    context,
+                    current: current,
+                    alignment: alignment,
+                    onPreview: (value) {
+                      _positionDraft = (id, value);
+                      _homeWidgets.notifyListeners();
+                    },
+                  ));
+                  if (value == null || value == current || !context.mounted) return;
+                  if (value.horizontal != current.horizontal || value.vertical != current.vertical) {
+                    position = Offset(
+                      value.horizontal == current.horizontal ? position.dx : value.horizontal / 100,
+                      value.vertical == current.vertical ? position.dy : value.vertical / 100,
+                    );
+                    await save(prefs.setStringList('arc_widget_xy_$id', [
+                      position.dx.toString(), position.dy.toString(), 'screen',
+                    ]));
+                  }
+                  if (value.contentAlignment != current.contentAlignment && context.mounted) {
+                    await save(prefs.setString('arc_widget_content_alignment_$id', value.contentAlignment.label));
+                  }
+                },
+              ),
               if (enabled.length > 1)
                 _WidgetChoice(
-                  label: 'Position',
+                  label: 'Shelf order',
                   value: '${enabled.indexOf(id) + 1}',
                   onPressed: () async {
                     List<String> ordered(int index) => [...enabled]
                         ..remove(id)
                         ..insert(index, id);
                     final value = await preview(() => editWidgetChoice(
-                      context, title: 'Position', current: enabled.indexOf(id),
+                      context, title: 'Shelf order', current: enabled.indexOf(id),
                       choices: [for (var i = 0; i < enabled.length; i++) i],
                       label: (value) => '${value + 1}', alignment: alignment,
                       onPreview: (value) {
@@ -695,6 +732,7 @@ class ScreensaverWeather extends StatefulWidget {
     this.wallpaperAccent,
     this.contentOpacity = 1,
     this.wallpaperBlend = .85,
+    this.contentAlignment = WidgetContentAlignment.automatic,
     super.key,
   });
 
@@ -704,6 +742,7 @@ class ScreensaverWeather extends StatefulWidget {
   final Color? wallpaperAccent;
   final double contentOpacity;
   final double wallpaperBlend;
+  final WidgetContentAlignment contentAlignment;
 
   @override
   State<ScreensaverWeather> createState() => _ScreensaverWeatherState();
@@ -826,6 +865,7 @@ class _ScreensaverWeatherState extends State<ScreensaverWeather> {
         child: Opacity(
           opacity: widget.contentOpacity,
           child: _ForecastCard(
+            contentAlignment: widget.contentAlignment,
             wallpaperAccent: widget.wallpaperAccent,
             wallpaperBlend: widget.wallpaperBlend,
             data: forecast,
@@ -1181,6 +1221,7 @@ class _ForecastCard extends StatelessWidget {
   final VoidCallback? onEdit;
   final Color? wallpaperAccent;
   final double? wallpaperBlend;
+  final WidgetContentAlignment contentAlignment;
   const _ForecastCard({
     required this.data,
     required this.place,
@@ -1190,6 +1231,7 @@ class _ForecastCard extends StatelessWidget {
     this.onEdit,
     this.wallpaperAccent,
     this.wallpaperBlend,
+    this.contentAlignment = WidgetContentAlignment.automatic,
   });
   @override
   Widget build(BuildContext context) {
@@ -1288,13 +1330,24 @@ class _ForecastCard extends StatelessWidget {
         ],
       ),
     );
+    final automatic = contentAlignment == WidgetContentAlignment.automatic;
+    final crossAlignment = switch (contentAlignment) {
+      WidgetContentAlignment.right => CrossAxisAlignment.end,
+      WidgetContentAlignment.center => CrossAxisAlignment.center,
+      _ => CrossAxisAlignment.start,
+    };
+    Widget forecastRow(Widget row) => automatic ? row : Align(
+      alignment: contentAlignment.alignment,
+      child: FractionallySizedBox(widthFactor: .85, child: row),
+    );
     return WeatherIconMotion(
       enabled: animate,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: crossAlignment,
         children: [
           Row(
+            mainAxisSize: automatic ? MainAxisSize.max : MainAxisSize.min,
             children: [
               WeatherGlyph(
                 sky,
@@ -1305,7 +1358,8 @@ class _ForecastCard extends StatelessWidget {
                     : (style == 'Minimal' ? 48 : 70),
               ),
               const SizedBox(width: 10),
-              Expanded(
+              Flexible(
+                fit: automatic ? FlexFit.tight : FlexFit.loose,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1353,7 +1407,7 @@ class _ForecastCard extends StatelessWidget {
             if (from < 0)
               const Text('Hourly data unavailable')
             else
-              Row(
+              forecastRow(Row(
                 children: [
                   for (
                     var i = from;
@@ -1376,9 +1430,9 @@ class _ForecastCard extends StatelessWidget {
                       hourOffset: i - from + 1,
                     ),
                 ],
-              )
+              ))
           else if (dailyMode)
-            Row(
+            forecastRow(Row(
               children: [
                 for (
                   var i = 0;
@@ -1395,7 +1449,7 @@ class _ForecastCard extends StatelessWidget {
                     weatherSky(i < dayCodes.length ? dayCodes[i] : null, 1),
                   ),
               ],
-            ),
+            )),
         ],
       ),
     );
@@ -1893,6 +1947,14 @@ class _PlacementGrid extends CustomPainter {
       oldDelegate.position != position || oldDelegate.travel != travel;
 }
 
+WidgetContentAlignment _savedContentAlignment(SharedPreferences prefs, String id) {
+  final label = _option(prefs, id, 'content_alignment', 'Automatic');
+  return WidgetContentAlignment.values.firstWhere(
+    (value) => value.label == label,
+    orElse: () => WidgetContentAlignment.automatic,
+  );
+}
+
 Offset _placedOffset(
   SharedPreferences prefs,
   String id,
@@ -1901,6 +1963,10 @@ Offset _placedOffset(
   Offset legacyOrigin,
   Offset fallback,
 ) {
+  final draft = _positionDraft;
+  if (draft != null && draft.$1 == id) {
+    return Offset(draft.$2.horizontal / 100 * travel.width, draft.$2.vertical / 100 * travel.height);
+  }
   final value = _placementResetDraft == id ? null : prefs.getStringList('arc_widget_xy_$id');
   if (value == null || value.length < 2) {
     return Offset(fallback.dx.clamp(0.0, travel.width), fallback.dy.clamp(0.0, travel.height));
@@ -1968,6 +2034,10 @@ class _HomeWidgetShelfState extends State<HomeWidgetShelf> {
       height: card.size.height,
       child: _WidgetCard(
         id: id,
+        position: Offset(
+          travel.width == 0 ? 0 : location.dx / travel.width,
+          travel.height == 0 ? 0 : location.dy / travel.height,
+        ),
         prefs: prefs,
         onFocused: widget.onFocused,
         city: prefs.getString(_cityKey) ?? '',
@@ -2214,6 +2284,7 @@ class _WidgetCard extends StatefulWidget {
   final String id;
   final SharedPreferences prefs;
   final bool moving;
+  final Offset position;
   final VoidCallback onStartMove;
   final KeyEventResult Function(KeyEvent) onMoveKey;
   final VoidCallback onFocused;
@@ -2222,6 +2293,7 @@ class _WidgetCard extends StatefulWidget {
   const _WidgetCard({
     super.key,
     required this.id,
+    required this.position,
     required this.prefs,
     required this.moving,
     required this.onStartMove,
@@ -2440,7 +2512,7 @@ class _WidgetCardState extends State<_WidgetCard> {
     if (!mounted || _editing) return;
     _editing = true;
     try {
-      final fullscreen = await _editWidget(context, widget.prefs, widget.id);
+      final fullscreen = await _editWidget(context, widget.prefs, widget.id, widget.position);
       if (fullscreen == true && mounted && widget.id == 'photos') {
         await _showFullscreenPhotos();
       }
@@ -3006,13 +3078,25 @@ class _WidgetCardState extends State<_WidgetCard> {
         ? 'Off'
         : _option(widget.prefs, widget.id, 'motion', 'Off');
     final showTitle = _option(widget.prefs, widget.id, 'title', 'On') == 'On';
+    final draft = _positionDraft;
+    final contentAlignment = draft != null && draft.$1 == id
+        ? draft.$2.contentAlignment
+        : _savedContentAlignment(widget.prefs, id);
+    final automaticAlignment = contentAlignment == WidgetContentAlignment.automatic;
+    final horizontalAlignment = automaticAlignment ? Alignment.centerLeft : contentAlignment.alignment;
+    Widget alignFullWidthContent(Widget child) => automaticAlignment
+        ? child
+        : Align(
+            alignment: horizontalAlignment,
+            child: FractionallySizedBox(widthFactor: .85, heightFactor: 1, child: child),
+          );
     final Widget content = _isInstalledWidget(widget.id)
         ? Expanded(
-            child: AndroidView(
+            child: alignFullWidthContent(AndroidView(
               viewType: 'arc-installed-widget',
               creationParams: _installedId(widget.id),
               creationParamsCodec: const StandardMessageCodec(),
-            ),
+            )),
           )
         : switch (widget.id) {
             'clock' => _ClockFace(
@@ -3048,6 +3132,7 @@ class _WidgetCardState extends State<_WidgetCard> {
               _forecast == null
                   ? Text(_weather, maxLines: 3, overflow: TextOverflow.ellipsis)
                   : _ForecastCard(
+                      contentAlignment: contentAlignment,
                       wallpaperBlend: blend,
                       data: _forecast!,
                       place: _place,
@@ -3140,7 +3225,11 @@ class _WidgetCardState extends State<_WidgetCard> {
                           widget.id == 'photos' ||
                           (widget.id == 'music' && _showSearch);
                       Widget column = Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: switch (contentAlignment) {
+                          WidgetContentAlignment.right => CrossAxisAlignment.end,
+                          WidgetContentAlignment.center => CrossAxisAlignment.center,
+                          _ => CrossAxisAlignment.start,
+                        },
                         children: [
                           if (showTitle)
                             Row(
@@ -3169,6 +3258,7 @@ class _WidgetCardState extends State<_WidgetCard> {
                                     return SizedBox.expand(
                                       child: FittedBox(
                                         fit: BoxFit.contain,
+                                        alignment: contentAlignment.alignment,
                                         child: content,
                                       ),
                                     );
@@ -3186,13 +3276,13 @@ class _WidgetCardState extends State<_WidgetCard> {
                                         area.maxHeight,
                                   );
                                   return FittedBox(
-                                    alignment: Alignment.centerLeft,
+                                    alignment: horizontalAlignment,
                                     fit: BoxFit.contain,
                                     child: SizedBox(
                                       width: canvasWidth,
                                       height: forecast ? null : canvasHeight,
                                       child: Align(
-                                        alignment: Alignment.centerLeft,
+                                        alignment: horizontalAlignment,
                                         child: content,
                                       ),
                                     ),
