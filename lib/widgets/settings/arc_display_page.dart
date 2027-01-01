@@ -274,8 +274,6 @@ class ArcDisplayPage extends StatelessWidget {
       SaverWidgetKind.date => ['System format', 'Full date', 'Short date', 'Weekday', 'ISO date'],
     };
     final isClockOrDate = kind == SaverWidgetKind.clock || kind == SaverWidgetKind.date;
-    final width = settings.saverWidgetWidth(kind);
-    final height = settings.saverWidgetHeight(kind);
     final placement = settings.saverWidgetPlacement(kind);
     final alignment = placement.vertical < 50
         ? Alignment.bottomCenter : Alignment.topCenter;
@@ -299,32 +297,9 @@ class ArcDisplayPage extends StatelessWidget {
       },
     );
 
-    final percentageSteps = [for (var value = 0; value <= 100; value += 5) value];
     String percent(int value) => '$value%';
     String text(String value) => value;
     String toggle(bool value) => value ? 'On' : 'Off';
-    Future<void> setDimension({required bool horizontal}) async {
-      final value = await editWidgetDimension(
-        context,
-        title: horizontal ? 'Width (length)' : 'Height',
-        unit: ' dp',
-        current: horizontal ? width : height,
-        suggested: horizontal ? (kind == SaverWidgetKind.clock ? 550 : 360) : (kind == SaverWidgetKind.date ? 80 : 160),
-        minimum: horizontal ? 160 : (kind == SaverWidgetKind.date ? 36 : 72),
-        maximum: horizontal ? 1200 : 650,
-        automaticLabel: 'Use automatic size',
-        alignment: alignment,
-        preview: (_, value) => preview(
-          horizontal ? SaverWidgetField.width : SaverWidgetField.height, value,
-        ),
-      );
-      if (value == null || !context.mounted) return;
-      if (horizontal) {
-        await settings.setSaverWidgetWidth(kind, value);
-      } else {
-        await settings.setSaverWidgetHeight(kind, value);
-      }
-    }
     return [
       if (kind == SaverWidgetKind.date)
         choice('Date display', SaverWidgetField.dateMode, settings.saverDateMode,
@@ -340,21 +315,7 @@ class ArcDisplayPage extends StatelessWidget {
           [60, 75, 90, 100, 115, 130, 150, 175],
           (value) => settings.setSaverWidgetSize(kind, value), percent),
       FocusableSettingsTile(
-        leading: const Icon(Icons.width_normal),
-        title: const Text('Width (length)'),
-        subtitle: Text(width == 0 ? 'Automatic' : '$width dp'),
-        showChevron: true,
-        onPressed: () => setDimension(horizontal: true),
-      ),
-      FocusableSettingsTile(
-        leading: const Icon(Icons.height),
-        title: const Text('Height'),
-        subtitle: Text(height == 0 ? 'Automatic' : '$height dp'),
-        showChevron: true,
-        onPressed: () => setDimension(horizontal: false),
-      ),
-      FocusableSettingsTile(
-        title: const Text('Position and alignment'),
+        title: const Text('Position and appearance'),
         subtitle: Text('${placement.horizontal}% across, ${placement.vertical}% down'),
         showChevron: true,
         onPressed: () async {
@@ -362,6 +323,8 @@ class ArcDisplayPage extends StatelessWidget {
             context,
             current: placement,
             alignment: alignment,
+            widthRange: (min: 160, max: 1200, unit: ' dp'),
+            heightRange: (min: kind == SaverWidgetKind.date ? 36 : 72, max: 650, unit: ' dp'),
             preview: (value) => preview(SaverWidgetField.placement, value),
           );
           if (value != null && value != placement && context.mounted) {
@@ -376,15 +339,6 @@ class ArcDisplayPage extends StatelessWidget {
       choice('Background color', SaverWidgetField.color, settings.saverWidgetColor(kind),
           SaverWidgetColor.values, (value) => settings.setSaverWidgetColor(kind, value),
           (value) => value.label),
-      choice('Background opacity', SaverWidgetField.backgroundOpacity,
-          settings.saverWidgetOpacity(kind), percentageSteps,
-          (value) => settings.setSaverWidgetOpacity(kind, value), percent),
-      choice(kind == SaverWidgetKind.weather ? 'Text and icon opacity' : 'Content opacity',
-          SaverWidgetField.contentOpacity, settings.saverWidgetTextOpacity(kind), percentageSteps,
-          (value) => settings.setSaverWidgetTextOpacity(kind, value), percent),
-      choice('Wallpaper color blend', SaverWidgetField.wallpaperBlend,
-          settings.saverWidgetWallpaperBlend(kind), percentageSteps,
-          (value) => settings.setSaverWidgetWallpaperBlend(kind, value), percent),
       if (kind != SaverWidgetKind.weather)
         choice('Show border', SaverWidgetField.border, settings.saverWidgetBorder(kind),
             [false, true], (value) => settings.setSaverWidgetBorder(kind, value), toggle),

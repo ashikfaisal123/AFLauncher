@@ -462,6 +462,11 @@ class SettingsService extends ChangeNotifier {
     horizontal: saverWidgetAxis(kind, horizontal: true),
     vertical: saverWidgetAxis(kind, horizontal: false),
     contentAlignment: saverWidgetContentAlignment(kind),
+    contentOpacity: saverWidgetTextOpacity(kind),
+    backgroundOpacity: saverWidgetOpacity(kind),
+    wallpaperBlend: saverWidgetWallpaperBlend(kind),
+    width: saverWidgetWidth(kind),
+    height: saverWidgetHeight(kind),
   );
 
   Future<void> setSaverWidgetPlacement(SaverWidgetKind kind, WidgetPlacementSettings value) async {
@@ -469,6 +474,12 @@ class SettingsService extends ChangeNotifier {
       _sharedPreferences.setInt(_saverWidgetKey(kind, 'x'), value.horizontal),
       _sharedPreferences.setInt(_saverWidgetKey(kind, 'y'), value.vertical),
       _sharedPreferences.setString(_saverWidgetKey(kind, 'content_alignment'), value.contentAlignment.name),
+      _sharedPreferences.setInt(_saverWidgetKey(kind, 'text_opacity'), value.contentOpacity),
+      _sharedPreferences.setInt(_saverWidgetKey(kind, 'opacity'), value.backgroundOpacity),
+      _sharedPreferences.setInt(_saverWidgetKey(kind, 'width'), value.width),
+      _sharedPreferences.setInt(_saverWidgetKey(kind, 'height'), value.height),
+      _sharedPreferences.setInt(kind == SaverWidgetKind.weather
+          ? _weatherBlendKey(true) : _saverWidgetKey(kind, 'wallpaper_blend'), value.wallpaperBlend),
     ]);
     notifyListeners();
   }

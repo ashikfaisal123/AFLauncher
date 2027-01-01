@@ -274,6 +274,15 @@ String _option(
   String key,
   String fallback,
 ) {
+  final placement = _positionDraft;
+  if (placement != null && placement.$1 == id) {
+    final value = switch (key) {
+      'width' => placement.$2.width == 0 ? fallback : '${placement.$2.width}%',
+      'height' => placement.$2.height == 0 ? fallback : '${placement.$2.height} dp',
+      _ => null,
+    };
+    if (value != null) return value;
+  }
   final draft = _dimensionDraft;
   return draft != null && draft.$1 == id && draft.$2 == key
       ? draft.$3 ?? fallback
@@ -354,18 +363,6 @@ Future<bool?> _editWidget(
         }
       }
 
-      Widget percent(HomeWidgetAppearance appearance, int current, Future<void> Function(int) save) =>
-          _WidgetChoice(
-            label: appearance.label,
-            value: '$current%',
-            onPressed: () => preview(() async {
-              await editHomeWidgetAppearance(
-                context, id, appearance, current, save, alignment: alignment,
-              );
-              return true;
-            }),
-          );
-
       Widget choice(
         String label,
         String key,
@@ -389,38 +386,6 @@ Future<bool?> _editWidget(
             ));
             if (value != null && context.mounted) {
               await save(prefs.setString('arc_widget_${key}_$item', value));
-            }
-          },
-        );
-      }
-
-      Widget dimension(String label, String key, String unit, int min, int max, int suggested) {
-        final current = _option(prefs, id, key, 'Size preset');
-        return _WidgetChoice(
-          label: label,
-          value: current,
-          onPressed: () async {
-            refresh(() => previewing = true);
-            try {
-              final value = await editWidgetDimension(
-                context, title: label, unit: unit,
-                current: int.tryParse(current.replaceAll(unit, '')) ?? 0,
-                suggested: suggested, minimum: min, maximum: max,
-                alignment: alignment,
-                onPreview: (value) {
-                  _dimensionDraft = (id, key, value == 0 ? null : '$value$unit');
-                  _homeWidgets.notifyListeners();
-                },
-              );
-              if (value == null || !context.mounted) return;
-              final prefKey = 'arc_widget_${key}_$id';
-              await save(value == 0
-                  ? prefs.remove(prefKey)
-                  : prefs.setString(prefKey, '$value$unit'));
-            } finally {
-              _dimensionDraft = null;
-              _homeWidgets.notifyListeners();
-              if (context.mounted) refresh(() => previewing = false);
             }
           },
         );
@@ -459,8 +424,6 @@ Future<bool?> _editWidget(
                 'Accent',
                 'Strong',
               ]),
-              dimension('Width (length)', 'width', '%', 12, 100, 33),
-              dimension('Height', 'height', ' dp', 110, 600, _defaultWidgetHeight(prefs, id).round()),
               choice('Accent motion', 'motion', const [
                 'Off',
                 'Soft glow',
@@ -500,18 +463,25 @@ Future<bool?> _editWidget(
                   },
                 ),
               _WidgetChoice(
-                label: 'Position and alignment',
+                label: 'Position and appearance',
                 value: '${(position.dx * 100).round()}% across, ${(position.dy * 100).round()}% down',
                 onPressed: () async {
                   final current = (
                     horizontal: (position.dx * 100).round(),
                     vertical: (position.dy * 100).round(),
                     contentAlignment: _savedContentAlignment(prefs, id),
+                    contentOpacity: settings.homeWidgetContentOpacity(id),
+                    backgroundOpacity: settings.homeWidgetBackgroundOpacity(id),
+                    wallpaperBlend: settings.homeWidgetWallpaperBlend(id),
+                    width: int.tryParse(_option(prefs, id, 'width', '').replaceAll('%', '')) ?? 0,
+                    height: int.tryParse(_option(prefs, id, 'height', '').replaceAll(' dp', '')) ?? 0,
                   );
                   final value = await preview(() => editWidgetPlacement(
                     context,
                     current: current,
                     alignment: alignment,
+                    widthRange: (min: 12, max: 100, unit: '%'),
+                    heightRange: (min: 110, max: 600, unit: ' dp'),
                     onPreview: (value) {
                       _positionDraft = (id, value);
                       _homeWidgets.notifyListeners();
@@ -529,6 +499,25 @@ Future<bool?> _editWidget(
                   }
                   if (value.contentAlignment != current.contentAlignment && context.mounted) {
                     await save(prefs.setString('arc_widget_content_alignment_$id', value.contentAlignment.label));
+                  }
+                  if (value.contentOpacity != current.contentOpacity) {
+                    await settings.setHomeWidgetContentOpacity(id, value.contentOpacity);
+                  }
+                  if (value.backgroundOpacity != current.backgroundOpacity) {
+                    await settings.setHomeWidgetBackgroundOpacity(id, value.backgroundOpacity);
+                  }
+                  if (value.wallpaperBlend != current.wallpaperBlend) {
+                    await settings.setHomeWidgetWallpaperBlend(id, value.wallpaperBlend);
+                  }
+                  if (value.width != current.width) {
+                    await save(value.width == 0
+                        ? prefs.remove('arc_widget_width_$id')
+                        : prefs.setString('arc_widget_width_$id', '${value.width}%'));
+                  }
+                  if (value.height != current.height) {
+                    await save(value.height == 0
+                        ? prefs.remove('arc_widget_height_$id')
+                        : prefs.setString('arc_widget_height_$id', '${value.height} dp'));
                   }
                 },
               ),
@@ -628,12 +617,6 @@ Future<bool?> _editWidget(
                 ),
 
               ],
-              percent(HomeWidgetAppearance.content, settings.homeWidgetContentOpacity(id),
-                  (value) => settings.setHomeWidgetContentOpacity(id, value)),
-              percent(HomeWidgetAppearance.background, settings.homeWidgetBackgroundOpacity(id),
-                  (value) => settings.setHomeWidgetBackgroundOpacity(id, value)),
-              percent(HomeWidgetAppearance.blend, settings.homeWidgetWallpaperBlend(id),
-                  (value) => settings.setHomeWidgetWallpaperBlend(id, value)),
             ],
           ),
         ),
@@ -3046,9 +3029,11 @@ class _WidgetCardState extends State<_WidgetCard> {
       final draft = _appearanceDraft;
       return draft != null && draft.$1 == id && draft.$2 == key ? draft.$3 : saved;
     }
-    final contentOpacity = appearance('content', savedContent);
-    final backgroundOpacity = appearance('background', savedBackground);
-    final blend = appearance('blend', savedBlend) / 100;
+    final draft = _positionDraft;
+    final placement = draft != null && draft.$1 == id ? draft.$2 : null;
+    final contentOpacity = placement?.contentOpacity ?? appearance('content', savedContent);
+    final backgroundOpacity = placement?.backgroundOpacity ?? appearance('background', savedBackground);
+    final blend = (placement?.wallpaperBlend ?? appearance('blend', savedBlend)) / 100;
     final accent = Color.lerp(themeAccent, wallpaper ?? themeAccent, blend)!;
     final background = wallpaper == null || id == 'weather' ? themeBackground
         : Color.lerp(themeBackground, HSLColor.fromColor(wallpaper)
@@ -3078,10 +3063,7 @@ class _WidgetCardState extends State<_WidgetCard> {
         ? 'Off'
         : _option(widget.prefs, widget.id, 'motion', 'Off');
     final showTitle = _option(widget.prefs, widget.id, 'title', 'On') == 'On';
-    final draft = _positionDraft;
-    final contentAlignment = draft != null && draft.$1 == id
-        ? draft.$2.contentAlignment
-        : _savedContentAlignment(widget.prefs, id);
+    final contentAlignment = placement?.contentAlignment ?? _savedContentAlignment(widget.prefs, id);
     final automaticAlignment = contentAlignment == WidgetContentAlignment.automatic;
     final horizontalAlignment = automaticAlignment ? Alignment.centerLeft : contentAlignment.alignment;
     Widget alignFullWidthContent(Widget child) => automaticAlignment

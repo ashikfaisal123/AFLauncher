@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/screensaver_widget_style.dart';
 
@@ -6,11 +7,21 @@ Future<WidgetPlacementSettings?> editWidgetPlacement(
   BuildContext context, {
   required WidgetPlacementSettings current,
   required Alignment alignment,
+  required ({int min, int max, String unit}) widthRange,
+  required ({int min, int max, String unit}) heightRange,
   ValueChanged<WidgetPlacementSettings>? onPreview,
   Widget Function(WidgetPlacementSettings)? preview,
-}) {
+}) async {
+  const panelOpacityKey = 'arc_widget_editor_panel_opacity';
+  const minimumPanelOpacity = 35;
+  final preferences = await SharedPreferences.getInstance();
+  if (!context.mounted) return null;
+  final savedPanelOpacity = (preferences.getInt(panelOpacityKey) ?? 100)
+      .clamp(minimumPanelOpacity, 100);
+  var panelOpacity = savedPanelOpacity;
   var draft = current;
-  return showDialog<WidgetPlacementSettings>(
+  var previewOnly = false;
+  final result = await showDialog<WidgetPlacementSettings>(
     context: context,
     barrierColor: Colors.transparent,
     builder: (context) => StatefulBuilder(
@@ -19,12 +30,22 @@ Future<WidgetPlacementSettings?> editWidgetPlacement(
           int? horizontal,
           int? vertical,
           WidgetContentAlignment? contentAlignment,
+          int? contentOpacity,
+          int? backgroundOpacity,
+          int? wallpaperBlend,
+          int? width,
+          int? height,
         }) {
           refresh(() {
             draft = (
               horizontal: horizontal ?? draft.horizontal,
               vertical: vertical ?? draft.vertical,
               contentAlignment: contentAlignment ?? draft.contentAlignment,
+              contentOpacity: contentOpacity ?? draft.contentOpacity,
+              backgroundOpacity: backgroundOpacity ?? draft.backgroundOpacity,
+              wallpaperBlend: wallpaperBlend ?? draft.wallpaperBlend,
+              width: width ?? draft.width,
+              height: height ?? draft.height,
             );
           });
           onPreview?.call(draft);
@@ -35,70 +56,167 @@ Future<WidgetPlacementSettings?> editWidgetPlacement(
           int value,
           ValueChanged<double> change, {
           bool autofocus = false,
+          int max = 100,
+          String? valueLabel,
         }) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$title · $value%'),
+            Text('$title · ${valueLabel ?? '$value%'}'),
             Slider(
               autofocus: autofocus,
               value: value.toDouble(),
-              max: 100,
-              divisions: 100,
-              label: '$value%',
+              max: max.toDouble(),
+              divisions: max,
+              label: valueLabel ?? '$value%',
               onChanged: change,
             ),
           ],
         );
 
-        final dialog = AlertDialog(
-          alignment: alignment,
-          title: const Text('Position and alignment'),
-          content: SizedBox(
-            width: 430,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  axis(
-                    'Horizontal position',
-                    draft.horizontal,
-                    (value) => update(horizontal: value.round()),
+        Widget dimension(
+          String title,
+          int value,
+          ({int min, int max, String unit}) range,
+          ValueChanged<int> change,
+        ) {
+          final steps = range.max - range.min + 1;
+          return axis(
+            title,
+            value == 0 ? 0 : (value - range.min + 1).clamp(1, steps),
+            (step) => change(step == 0 ? 0 : step.round() + range.min - 1),
+            max: steps,
+            valueLabel: value == 0 ? 'Automatic' : '$value${range.unit}',
+          );
+        }
+
+        final Widget dialog = previewOnly
+            ? Align(
+                alignment: alignment,
+                child: SafeArea(
+                  minimum: const EdgeInsets.all(24),
+                  child: FilledButton(
                     autofocus: true,
+                    onPressed: () => refresh(() => previewOnly = false),
+                    child: const Text('Back to controls'),
                   ),
-                  axis(
-                    'Vertical position',
-                    draft.vertical,
-                    (value) => update(vertical: value.round()),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('Content alignment'),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final value in WidgetContentAlignment.values)
-                        ChoiceChip(
-                          label: Text(value.label),
-                          selected: draft.contentAlignment == value,
-                          onSelected: (_) => update(contentAlignment: value),
+                ),
+              )
+            : AlertDialog(
+                alignment: alignment,
+                backgroundColor: (Theme.of(context).dialogTheme.backgroundColor ??
+                        Theme.of(context).colorScheme.surfaceContainerHigh)
+                    .withValues(alpha: panelOpacity / 100),
+                surfaceTintColor: Colors.transparent,
+                title: const Text('Position and appearance'),
+                content: SizedBox(
+                  width: 680,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  axis(
+                                    'Horizontal position',
+                                    draft.horizontal,
+                                    (value) =>
+                                        update(horizontal: value.round()),
+                                    autofocus: true,
+                                  ),
+                                  axis(
+                                    'Vertical position',
+                                    draft.vertical,
+                                    (value) => update(vertical: value.round()),
+                                  ),
+                                  axis(
+                                    'Wallpaper color blend',
+                                    draft.wallpaperBlend,
+                                    (value) =>
+                                        update(wallpaperBlend: value.round()),
+                                  ),
+                                  axis(
+                                    'Panel opacity',
+                                    panelOpacity - minimumPanelOpacity,
+                                    (value) => refresh(() => panelOpacity =
+                                        value.round() + minimumPanelOpacity),
+                                    max: 100 - minimumPanelOpacity,
+                                    valueLabel: '$panelOpacity%',
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 24),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  dimension(
+                                    'Width',
+                                    draft.width,
+                                    widthRange,
+                                    (value) => update(width: value),
+                                  ),
+                                  dimension(
+                                    'Height',
+                                    draft.height,
+                                    heightRange,
+                                    (value) => update(height: value),
+                                  ),
+                                  axis(
+                                    'Content opacity',
+                                    draft.contentOpacity,
+                                    (value) =>
+                                        update(contentOpacity: value.round()),
+                                  ),
+                                  axis(
+                                    'Background opacity',
+                                    draft.backgroundOpacity,
+                                    (value) => update(
+                                      backgroundOpacity: value.round(),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                    ],
+                        const SizedBox(height: 8),
+                        const Text('Content alignment'),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final value in WidgetContentAlignment.values)
+                              ChoiceChip(
+                                label: Text(value.label),
+                                selected: draft.contentAlignment == value,
+                                onSelected: (_) =>
+                                    update(contentAlignment: value),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => refresh(() => previewOnly = true),
+                    child: const Text('Full-screen preview'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, draft),
+                    child: const Text('Apply'),
                   ),
                 ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, draft),
-              child: const Text('Apply'),
-            ),
-          ],
-        );
+              );
         if (preview == null) return dialog;
         return Stack(
           fit: StackFit.expand,
@@ -114,6 +232,10 @@ Future<WidgetPlacementSettings?> editWidgetPlacement(
       },
     ),
   );
+  if (result != null && panelOpacity != savedPanelOpacity) {
+    await preferences.setInt(panelOpacityKey, panelOpacity);
+  }
+  return result;
 }
 
 Future<int?> editWidgetDimension(

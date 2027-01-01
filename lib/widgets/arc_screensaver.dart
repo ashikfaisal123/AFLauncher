@@ -189,7 +189,7 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
     }
     final samplePalette = SaverWidgetKind.values.any((kind) =>
         _visible(settings, kind) &&
-        _value(kind, SaverWidgetField.wallpaperBlend, settings.saverWidgetWallpaperBlend(kind)) > 0);
+        _value(kind, SaverWidgetField.placement, settings.saverWidgetPlacement(kind)).wallpaperBlend > 0);
     if (samplePalette && mode == SettingsService.uhdPaperSaverBackground) {
       _sampleWallpaper(context.select<UhdPaperScreensaver, ImageProvider?>(
         (source) => source.image,
@@ -254,16 +254,16 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
       SaverWidgetKind.photos => 300.0,
       SaverWidgetKind.system => 320.0,
     };
-    final explicitWidth = value(SaverWidgetField.width, settings.saverWidgetWidth(kind));
-    final explicitHeight = value(SaverWidgetField.height, settings.saverWidgetHeight(kind));
     final placement = value(SaverWidgetField.placement, settings.saverWidgetPlacement(kind));
+    final explicitWidth = placement.width;
+    final explicitHeight = placement.height;
     final contentAlignment = placement.contentAlignment;
     final homeAccent = context.select<WallpaperService, Color?>((service) => service.widgetAccent);
     final saverAccent = _backgroundMode == 'Black'
         ? const Color(0xFF909090)
         : _wallpaperAccent;
     final wallpaperAccent = saverAccent ?? homeAccent;
-    final blend = value(SaverWidgetField.wallpaperBlend, settings.saverWidgetWallpaperBlend(kind)) / 100;
+    final blend = placement.wallpaperBlend / 100;
     final baseColor = value(SaverWidgetField.color, settings.saverWidgetColor(kind)).color ??
         HSLColor.fromColor(homeAccent ?? const Color(0xFF354060)).withLightness(.18).toColor();
     final color = kind == SaverWidgetKind.weather || wallpaperAccent == null ? baseColor
@@ -276,12 +276,12 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
       blend,
     );
     final decoration = BoxDecoration(
-      color: color.withValues(alpha: value(SaverWidgetField.backgroundOpacity, settings.saverWidgetOpacity(kind)) / 100),
+      color: color.withValues(alpha: placement.backgroundOpacity.clamp(0, 100) / 100),
       borderRadius: value(SaverWidgetField.shape, settings.saverWidgetShape(kind)).radius,
       border: kind != SaverWidgetKind.weather && value(SaverWidgetField.border, settings.saverWidgetBorder(kind))
           ? Border.all(color: Colors.white38) : null,
     );
-    final contentOpacity = value(SaverWidgetField.contentOpacity, settings.saverWidgetTextOpacity(kind)).clamp(0, 100) / 100;
+    final contentOpacity = placement.contentOpacity.clamp(0, 100) / 100;
     final photoSeconds = value(SaverWidgetField.photoInterval, settings.saverPhotoWidgetSeconds);
     final Widget content = switch (kind) {
       SaverWidgetKind.weather => ScreensaverWeather(

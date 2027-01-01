@@ -15,6 +15,11 @@ typedef WidgetPlacementSettings = ({
   int horizontal,
   int vertical,
   WidgetContentAlignment contentAlignment,
+  int contentOpacity,
+  int backgroundOpacity,
+  int wallpaperBlend,
+  int width,
+  int height,
 });
 
 enum SaverWidgetPosition {
