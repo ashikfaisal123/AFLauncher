@@ -291,6 +291,7 @@ class _ArcScreensaverState extends State<ArcScreensaver> {
         wallpaperBlend: blend,
         wallpaperAccent: saverAccent,
         contentAlignment: contentAlignment,
+        displayUnits: placement.weatherUnits,
         decoration: explicitHeight == 0 ? decoration : const BoxDecoration(),
       ),
       SaverWidgetKind.clock => AlternativeLauncherView(

@@ -473,6 +473,7 @@ Future<bool?> _editWidget(
                     contentOpacity: settings.homeWidgetContentOpacity(id),
                     backgroundOpacity: settings.homeWidgetBackgroundOpacity(id),
                     wallpaperBlend: settings.homeWidgetWallpaperBlend(id),
+                    weatherUnits: id == 'weather' ? settings.weatherTemperatureUnits : null,
                     width: int.tryParse(_option(prefs, id, 'width', '').replaceAll('%', '')) ?? 0,
                     height: int.tryParse(_option(prefs, id, 'height', '').replaceAll(' dp', '')) ?? 0,
                   );
@@ -508,6 +509,9 @@ Future<bool?> _editWidget(
                   }
                   if (value.wallpaperBlend != current.wallpaperBlend) {
                     await settings.setHomeWidgetWallpaperBlend(id, value.wallpaperBlend);
+                  }
+                  if (value.weatherUnits case final units? when units != current.weatherUnits) {
+                    await save(prefs.setString('arc_widget_units_weather', units));
                   }
                   if (value.width != current.width) {
                     await save(value.width == 0
@@ -598,7 +602,6 @@ Future<bool?> _editWidget(
                 ]),
               if (id == 'weather') ...[
                 choice('Weather animation', 'animation', const ['On', 'Off']),
-                choice('Units', 'units', const ['Celsius', 'Fahrenheit']),
                 _WidgetChoice(
                   label: 'Location',
                   value: prefs.getString(_cityKey) ?? 'Choose city',
@@ -716,6 +719,7 @@ class ScreensaverWeather extends StatefulWidget {
     this.contentOpacity = 1,
     this.wallpaperBlend = .85,
     this.contentAlignment = WidgetContentAlignment.automatic,
+    this.displayUnits,
     super.key,
   });
 
@@ -726,6 +730,7 @@ class ScreensaverWeather extends StatefulWidget {
   final double contentOpacity;
   final double wallpaperBlend;
   final WidgetContentAlignment contentAlignment;
+  final String? displayUnits;
 
   @override
   State<ScreensaverWeather> createState() => _ScreensaverWeatherState();
@@ -854,6 +859,7 @@ class _ScreensaverWeatherState extends State<ScreensaverWeather> {
             data: forecast,
             place: _place,
             units: _units,
+            displayUnits: widget.displayUnits,
             animate: widget.animate,
             style: switch (widget.layout) {
               'Hourly forecast' => 'Hourly',
@@ -1200,6 +1206,7 @@ bool _showsForecastRow(String style) => style == 'Hourly' || style == 'Five days
 class _ForecastCard extends StatelessWidget {
   final Map<String, dynamic> data;
   final String place, units, style;
+  final String? displayUnits;
   final bool animate;
   final VoidCallback? onEdit;
   final Color? wallpaperAccent;
@@ -1209,6 +1216,7 @@ class _ForecastCard extends StatelessWidget {
     required this.data,
     required this.place,
     required this.units,
+    this.displayUnits,
     required this.style,
     required this.animate,
     this.onEdit,
@@ -1223,7 +1231,13 @@ class _ForecastCard extends StatelessWidget {
     final hourly = data['hourly'] as Map? ?? const {};
     final sky = weatherSky(current['weather_code'], current['is_day']);
     final summary = weatherSkyName(sky);
-    String temp(Object? value) => value is num ? '${value.round()}°' : '–';
+    final outputUnits = displayUnits ?? units;
+    String temp(Object? value) {
+      if (value is! num) return '–';
+      final converted = outputUnits == units ? value
+          : outputUnits == 'Fahrenheit' ? value * 9 / 5 + 32 : (value - 32) * 5 / 9;
+      return '${converted.round()}°';
+    }
     final hours = hourly['time'] as List? ?? [];
     final temperatures = hourly['temperature_2m'] as List? ?? [];
     final hourCodes = hourly['weather_code'] as List? ?? [];
@@ -1239,7 +1253,7 @@ class _ForecastCard extends StatelessWidget {
     final highs = daily['temperature_2m_max'] as List? ?? [];
     final lows = daily['temperature_2m_min'] as List? ?? [];
     final dayCodes = daily['weather_code'] as List? ?? [];
-    final unit = units == 'Fahrenheit' ? 'F' : 'C';
+    final unit = outputUnits == 'Fahrenheit' ? 'F' : 'C';
     final hourlyMode = style == 'Hourly';
     final dailyMode = style == 'Five days';
     final homeAccent = context.select<WallpaperService?, Color?>((service) => service?.widgetAccent);
@@ -3064,6 +3078,9 @@ class _WidgetCardState extends State<_WidgetCard> {
         : _option(widget.prefs, widget.id, 'motion', 'Off');
     final showTitle = _option(widget.prefs, widget.id, 'title', 'On') == 'On';
     final contentAlignment = placement?.contentAlignment ?? _savedContentAlignment(widget.prefs, id);
+    final weatherUnits = id == 'weather'
+        ? context.select<SettingsService, String>((settings) => settings.weatherTemperatureUnits)
+        : null;
     final automaticAlignment = contentAlignment == WidgetContentAlignment.automatic;
     final horizontalAlignment = automaticAlignment ? Alignment.centerLeft : contentAlignment.alignment;
     Widget alignFullWidthContent(Widget child) => automaticAlignment
@@ -3119,6 +3136,7 @@ class _WidgetCardState extends State<_WidgetCard> {
                       data: _forecast!,
                       place: _place,
                       units: _units,
+                      displayUnits: placement?.weatherUnits ?? weatherUnits,
                       animate:
                           _option(widget.prefs, widget.id, 'animation', 'On') !=
                           'Off',

@@ -136,7 +136,7 @@ class _ArcSupportDialogState extends State<ArcSupportDialog> {
         FilledButton.icon(
           onPressed: _openPaymentPage,
           icon: const Icon(Icons.open_in_new),
-          label: const Text('Open payment page'),
+          label: const Text('Open donation page'),
         ),
       ],
     );

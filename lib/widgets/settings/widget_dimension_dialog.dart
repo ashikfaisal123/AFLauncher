@@ -35,6 +35,7 @@ Future<WidgetPlacementSettings?> editWidgetPlacement(
           int? wallpaperBlend,
           int? width,
           int? height,
+          String? weatherUnits,
         }) {
           refresh(() {
             draft = (
@@ -46,6 +47,7 @@ Future<WidgetPlacementSettings?> editWidgetPlacement(
               wallpaperBlend: wallpaperBlend ?? draft.wallpaperBlend,
               width: width ?? draft.width,
               height: height ?? draft.height,
+              weatherUnits: weatherUnits ?? draft.weatherUnits,
             );
           });
           onPreview?.call(draft);
@@ -115,6 +117,14 @@ Future<WidgetPlacementSettings?> editWidgetPlacement(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (draft.weatherUnits case final units?)
+                          axis(
+                            'Weather units',
+                            units == 'Fahrenheit' ? 1 : 0,
+                            (value) => update(weatherUnits: value == 1 ? 'Fahrenheit' : 'Celsius'),
+                            max: 1,
+                            valueLabel: units == 'Fahrenheit' ? '°F' : '°C',
+                          ),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

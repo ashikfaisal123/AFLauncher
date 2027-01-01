@@ -20,6 +20,7 @@ typedef WidgetPlacementSettings = ({
   int wallpaperBlend,
   int width,
   int height,
+  String? weatherUnits,
 });
 
 enum SaverWidgetPosition {

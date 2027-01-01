@@ -38,48 +38,52 @@ class FocusKeyboardListener extends StatefulWidget {
 }
 
 class _FocusKeyboardListenerState extends State<FocusKeyboardListener> {
-  int? _keyDownAt;
+  static const _androidLongPressFlag = 0x80;
+  final _holdClock = Stopwatch();
+  LogicalKeyboardKey? _heldKey;
+  bool _reportedLongPress = false;
+
+  void _resetHold() {
+    _holdClock.stop();
+    _holdClock.reset();
+    _heldKey = null;
+    _reportedLongPress = false;
+  }
 
   @override
   Widget build(BuildContext context) => Focus(
-        canRequestFocus: false,
-        // Using "onKeyEvent", in favor of the deprecated "onKey"
-        // seems to break the fix for issue #21 so, keep using the old property
-        onKey: (_, rawKeyEvent) => _handleKey(context, rawKeyEvent),
-        child: widget.child,
-      );
-
-  KeyEventResult _handleKey(BuildContext context, RawKeyEvent rawKeyEvent) {
-    switch (rawKeyEvent.runtimeType) {
-      case RawKeyDownEvent:
-        return _keyDownEvent(context, rawKeyEvent.logicalKey);
-      case RawKeyUpEvent:
-        return _keyUpEvent(context, rawKeyEvent.logicalKey);
-    }
-    return KeyEventResult.handled;
-  }
-
-  KeyEventResult _keyDownEvent(BuildContext context, LogicalKeyboardKey key) {
-    if (!longPressableKeys.contains(key)) {
-      return widget.onPressed?.call(key) ?? KeyEventResult.ignored;
-    }
-    if (_keyDownAt == null) {
-      _keyDownAt = DateTime.now().millisecondsSinceEpoch;
-      return KeyEventResult.handled;
-    } else if (_longPress()) {
-      _keyDownAt = null;
-      return widget.onLongPress?.call(key) ?? KeyEventResult.ignored;
-    }
-    return KeyEventResult.handled;
-  }
-
-  KeyEventResult _keyUpEvent(BuildContext context, LogicalKeyboardKey key) {
-    if (_keyDownAt != null) {
-      _keyDownAt = null;
-      return widget.onPressed?.call(key) ?? KeyEventResult.ignored;
-    }
-    return KeyEventResult.ignored;
-  }
-
-  bool _longPress() => _keyDownAt != null && DateTime.now().millisecondsSinceEpoch - _keyDownAt! >= 500;
+    canRequestFocus: false,
+    onFocusChange: (focused) {
+      if (!focused) _resetHold();
+    },
+    onKey: (_, event) {
+      final key = event.logicalKey;
+      if (!longPressableKeys.contains(key)) {
+        return event is RawKeyDownEvent
+            ? widget.onPressed?.call(key) ?? KeyEventResult.ignored
+            : KeyEventResult.ignored;
+      }
+      if (event is RawKeyDownEvent) {
+        if (_heldKey != key && !event.repeat) {
+          _resetHold();
+          _heldKey = key;
+          _holdClock.start();
+        }
+        final data = event.data;
+        if (_heldKey == key && data is RawKeyEventDataAndroid &&
+            (data.flags & _androidLongPressFlag) != 0) {
+          _reportedLongPress = true;
+        }
+        return KeyEventResult.handled;
+      }
+      if (event is RawKeyUpEvent && _heldKey == key) {
+        final held = _reportedLongPress || _holdClock.elapsedMilliseconds >= 500;
+        _resetHold();
+        if (held) return widget.onLongPress?.call(key) ?? KeyEventResult.handled;
+        return widget.onPressed?.call(key) ?? KeyEventResult.ignored;
+      }
+      return KeyEventResult.ignored;
+    },
+    child: widget.child,
+  );
 }

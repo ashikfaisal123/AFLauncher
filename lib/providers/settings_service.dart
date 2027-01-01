@@ -223,6 +223,10 @@ class SettingsService extends ChangeNotifier {
   Future<void> setHomeWeatherBackgroundOpacity(int value) =>
       setHomeWidgetBackgroundOpacity('weather', value);
 
+  String get weatherTemperatureUnits =>
+      _sharedPreferences.getString('arc_widget_units_weather') == 'Fahrenheit'
+          ? 'Fahrenheit' : 'Celsius';
+
   int homeWidgetContentOpacity(String id) =>
       (_sharedPreferences.getInt('arc_widget_content_opacity_$id') ?? 100).clamp(0, 100);
   int homeWidgetBackgroundOpacity(String id) =>
@@ -467,6 +471,7 @@ class SettingsService extends ChangeNotifier {
     wallpaperBlend: saverWidgetWallpaperBlend(kind),
     width: saverWidgetWidth(kind),
     height: saverWidgetHeight(kind),
+    weatherUnits: kind == SaverWidgetKind.weather ? weatherTemperatureUnits : null,
   );
 
   Future<void> setSaverWidgetPlacement(SaverWidgetKind kind, WidgetPlacementSettings value) async {
@@ -478,6 +483,8 @@ class SettingsService extends ChangeNotifier {
       _sharedPreferences.setInt(_saverWidgetKey(kind, 'opacity'), value.backgroundOpacity),
       _sharedPreferences.setInt(_saverWidgetKey(kind, 'width'), value.width),
       _sharedPreferences.setInt(_saverWidgetKey(kind, 'height'), value.height),
+      if (value.weatherUnits case final units?)
+        _sharedPreferences.setString('arc_widget_units_weather', units),
       _sharedPreferences.setInt(kind == SaverWidgetKind.weather
           ? _weatherBlendKey(true) : _saverWidgetKey(kind, 'wallpaper_blend'), value.wallpaperBlend),
     ]);

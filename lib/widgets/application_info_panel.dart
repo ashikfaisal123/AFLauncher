@@ -105,9 +105,29 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
               child: SingleChildScrollView(
                 child: Column(
                  children: [
+                   TextButton(
+                     autofocus: true,
+                     onPressed: () async {
+                       final opened = await FLauncherChannel().customizeIcon(widget.application.packageName);
+                       if (!context.mounted) return;
+                       if (opened) {
+                         Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                       } else {
+                         ScaffoldMessenger.of(context).showSnackBar(
+                           const SnackBar(content: Text('Could not open Arc Icon Match.')),
+                         );
+                       }
+                     },
+                     child: Row(
+                       children: [
+                         const Icon(Icons.auto_fix_high),
+                         const SizedBox(width: 8),
+                         Flexible(child: Text('Customize Icon', style: Theme.of(context).textTheme.bodyMedium)),
+                       ],
+                     ),
+                   ),
                    if (widget.allAppsList || context.watch<SettingsService>().compactHomeRows)
                      TextButton.icon(
-                       autofocus: true,
                        icon: const Icon(Icons.create_new_folder_outlined),
                        label: Text(context.watch<AppFolders>().containing(widget.application.packageName) == null
                            ? 'Move to folder' : 'Move or remove from folder'),
@@ -224,26 +244,6 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                        },
                      ),
                    const Divider(),
-                   TextButton(
-                     onPressed: () async {
-                       final opened = await FLauncherChannel().customizeIcon(widget.application.packageName);
-                       if (!context.mounted) return;
-                       if (opened) {
-                         Navigator.of(context).pop(ApplicationInfoPanelResult.none);
-                       } else {
-                         ScaffoldMessenger.of(context).showSnackBar(
-                           const SnackBar(content: Text('Could not open Arc Icon Match.')),
-                         );
-                       }
-                     },
-                     child: Row(
-                       children: [
-                         const Icon(Icons.auto_fix_high),
-                         const SizedBox(width: 8),
-                         Flexible(child: Text('Customize Icon', style: Theme.of(context).textTheme.bodyMedium)),
-                       ],
-                     ),
-                   ),
                    FutureBuilder<bool>(
                      future: _hasCustomBannerFuture,
                      builder: (context, snapshot) {
